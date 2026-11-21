@@ -1,0 +1,185 @@
+// Label Verifier — small progressive enhancements. Every page works without this file.
+(function () {
+  "use strict";
+
+  // Theme toggle: flips light/dark and remembers the choice; follows the system until one is made.
+  var root = document.documentElement;
+  var syncToggles = function () {
+    var dark = root.getAttribute("data-theme") === "dark";
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+      b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      b.title = b.getAttribute("aria-label");
+    });
+  };
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      // swap every colour at once instead of letting each element's own transition stagger it
+      root.classList.add("theme-switching");
+      root.setAttribute("data-theme", next);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("theme-switching"); }); });
+      try { localStorage.setItem("lv-theme", next); } catch (e) {}
+      syncToggles();
+    });
+  });
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  var onSystem = function (e) {
+    var saved = null;
+    try { saved = localStorage.getItem("lv-theme"); } catch (err) {}
+    if (!saved) { root.setAttribute("data-theme", e.matches ? "dark" : "light"); syncToggles(); }
+  };
+  if (mq.addEventListener) mq.addEventListener("change", onSystem);
+  syncToggles();
+
+  // Copy buttons: copy the target's text, confirm in place for a moment.
+  if (navigator.clipboard) {
+    document.querySelectorAll("[data-copy]").forEach(function (b) {
+      var target = document.querySelector(b.getAttribute("data-copy"));
+      var label = b.querySelector("span");
+      if (!target || !label) return;
+      b.hidden = false;
+      var timer;
+      b.addEventListener("click", function () {
+        navigator.clipboard.writeText(target.textContent.trim()).then(function () {
+          label.textContent = "Copied";
+          clearTimeout(timer);
+          timer = setTimeout(function () { label.textContent = "Copy"; }, 1600);
+        });
+      });
+    });
+  }
+
+  // HTMX: send the CSRF token with every request.
+  document.body.addEventListener("htmx:configRequest", function (e) {
+    var token = document.querySelector('meta[name="csrf-token"]');
+    if (token) e.detail.headers["X-CSRFToken"] = token.content;
+  });
+
+  // Upload drop zones: show the chosen file name, highlight on drag.
+  document.querySelectorAll(".dropzone").forEach(function (zone) {
+    var input = zone.querySelector('input[type="file"]');
+    var name = zone.querySelector(".file-name");
+    var hint = zone.querySelector(".hint");
+    if (!input) return;
+    var update = function () {
+      var f = input.files && input.files[0];
+      zone.classList.toggle("has-file", !!f);
+      if (name) name.textContent = f ? f.name : "";
+      if (hint) hint.hidden = !!f;
+    };
+    input.addEventListener("change", update);
+    ["dragenter", "dragover"].forEach(function (t) {
+      zone.addEventListener(t, function () { zone.classList.add("is-over"); });
+    });
+    ["dragleave", "drop"].forEach(function (t) {
+      zone.addEventListener(t, function () { zone.classList.remove("is-over"); });
+    });
+    update();
+  });
+
+  // Upload form: disable the button while the files go up.
+  document.querySelectorAll("form[data-busy]").forEach(function (form) {
+    form.addEventListener("submit", function () {
+      var btn = form.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; btn.textContent = btn.dataset.busyText || "Working…"; }
+    });
+  });
+
+  // New verification: upload with a live progress bar, then go to the step-by-step progress page.
+  document.querySelectorAll("form[data-upload]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      if (!window.XMLHttpRequest || !window.FormData) return; // plain submit still works
+      e.preventDefault();
+      var btn = form.querySelector("button[type=submit]");
+      var box = form.querySelector("[data-upload-progress]");
+      var bar = form.querySelector("[data-upload-bar]");
+      var pct = form.querySelector("[data-upload-pct]");
+      var text = form.querySelector("[data-upload-text]");
+      var meter = box && box.querySelector(".meter");
+      if (btn) { btn.disabled = true; btn.textContent = btn.dataset.busyText || "Uploading…"; }
+      if (box) box.hidden = false;
+      var set = function (p) {
+        if (bar) bar.style.transform = "scaleX(" + (p / 100) + ")";
+        if (pct) pct.textContent = Math.round(p) + "%";
+        if (meter) meter.setAttribute("aria-valuenow", Math.round(p));
+      };
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", form.action || window.location.href);
+      xhr.upload.addEventListener("progress", function (ev) {
+        if (ev.lengthComputable) set(ev.loaded / ev.total * 100);
+      });
+      xhr.upload.addEventListener("load", function () {
+        set(100);
+        if (text) text.textContent = "Uploaded. Starting the check…";
+      });
+      xhr.addEventListener("load", function () {
+        var dest = xhr.responseURL || "";
+        var here = window.location.href.split("#")[0];
+        if (xhr.status === 200 && dest && dest.split("#")[0] !== here) {
+          window.location = dest; // redirected: progress page (or results if already done)
+        } else {
+          document.open(); document.write(xhr.responseText); document.close(); // show form errors
+        }
+      });
+      xhr.addEventListener("error", function () {
+        if (text) text.textContent = "Upload failed. Check the connection and try again.";
+        if (btn) { btn.disabled = false; btn.textContent = "Run verification"; }
+      });
+      xhr.send(new FormData(form));
+    });
+  });
+
+  // Results: size tabs pick the label; view tabs pick "Compliance analysis" or "Extracted data".
+  // Both are kept in the address (#size=…&view=…) so a link opens the same view.
+  var tabs = document.querySelectorAll("[data-size-tab]");
+  var viewTabs = document.querySelectorAll("[data-view-tab]");
+  var hashValue = function (name) {
+    return decodeURIComponent((location.hash.match(new RegExp(name + "=([^&]+)")) || [])[1] || "");
+  };
+  var state = { size: hashValue("size"), view: hashValue("view") || "compliance" };
+  var saveHash = function () {
+    var parts = [];
+    if (state.size) parts.push("size=" + encodeURIComponent(state.size));
+    if (state.view && state.view !== "compliance") parts.push("view=" + state.view);
+    try { history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search); } catch (e) {}
+  };
+  var showSize = function (key) {
+    state.size = key;
+    tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.sizeTab === key ? "true" : "false"); });
+    document.querySelectorAll("[data-size-panel]").forEach(function (p) { p.hidden = p.dataset.sizePanel !== key; });
+    saveHash();
+  };
+  var showView = function (view) {
+    state.view = view;
+    viewTabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.viewTab === view ? "true" : "false"); });
+    document.querySelectorAll("[data-view-panel]").forEach(function (p) { p.hidden = p.dataset.viewPanel !== view; });
+    saveHash();
+  };
+  tabs.forEach(function (t) { t.addEventListener("click", function () { showSize(t.dataset.sizeTab); }); });
+  viewTabs.forEach(function (t) { t.addEventListener("click", function () { showView(t.dataset.viewTab); }); });
+  if (tabs.length) {
+    var start = Array.prototype.find.call(tabs, function (t) { return t.dataset.sizeTab === state.size; }) || tabs[0];
+    showSize(start.dataset.sizeTab);
+  }
+  if (viewTabs.length) showView(state.view === "extracted" ? "extracted" : "compliance");
+
+  // Results: hovering a row highlights its mark on the label, and the reverse.
+  var link = function (id, on) {
+    document.querySelectorAll('[data-result="' + id + '"]').forEach(function (el) {
+      el.classList.toggle("is-active", on);
+    });
+  };
+  document.querySelectorAll("[data-result]").forEach(function (el) {
+    el.addEventListener("mouseenter", function () { link(el.dataset.result, true); });
+    el.addEventListener("mouseleave", function () { link(el.dataset.result, false); });
+    el.addEventListener("focusin", function () { link(el.dataset.result, true); });
+    el.addEventListener("focusout", function () { link(el.dataset.result, false); });
+  });
+
+  // Table rows with data-href open their record (delegated, so HTMX-swapped rows work too).
+  document.addEventListener("click", function (e) {
+    var row = e.target.closest("tr[data-href]");
+    if (!row || e.target.closest("a, button, input, select, textarea")) return;
+    window.location = row.dataset.href;
+  });
+})();

@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Label fields{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Label fields</h1>
+    <p>Choose which work order fields are compared with the label. Changes apply from the next check; finished checks keep the rules they ran with.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'workorders:field_create' %}">{% icon 'plus' 16 %}Add field</a></div>
+</div>
+
+<div class="field-tools">
+  <div class="field grow">
+    <label for="field-filter" class="visually-hidden">Find a field</label>
+    <input id="field-filter" class="input" type="search" placeholder="Find a field by name or value" autocomplete="off" spellcheck="false" data-field-filter>
+  </div>
+  <p class="muted small" data-filter-count>{{ total }} field{{ total|pluralize }}</p>
+</div>
+
+<div id="field-groups">
+  {% include "workorders/_field_groups.html" %}
+</div>
+
+<script>
+/* Find a field: filters rows in every group; opens "Not checked" while searching. */
+(function () {
+  var input = document.querySelector("[data-field-filter]");
+  var count = document.querySelector("[data-filter-count]");
+  if (!input) return;
+  function apply() {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0, total = 0;
+    document.querySelectorAll("[data-field-group]").forEach(function (group) {
+      var visible = 0;
+      group.querySelectorAll("tr[data-search]").forEach(function (row) {
+        total++;
+        var hit = !q || row.getAttribute("data-search").indexOf(q) !== -1;
+        row.hidden = !hit;
+        if (hit) { visible++; shown++; }
+      });
+      var none = group.querySelector("[data-no-match]");
+      if (none) none.hidden = !(q && visible === 0);
+      if (group.tagName === "DETAILS" && q) group.open = visible > 0;
+    });
+    count.textContent = q ? shown + " of " + total + " fields" : total + " field" + (total === 1 ? "" : "s");
+  }
+  input.addEventListener("input", apply);
+  document.body.addEventListener("htmx:afterSwap", function (e) {
+    if (e.detail.target && e.detail.target.id === "field-groups") apply();
+  });
+})();
+</script>
+{% endblock %}

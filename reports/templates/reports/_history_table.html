@@ -1,0 +1,21 @@
+<div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Work order</th><th>Customer / PO</th><th>Status</th><th class="num">Score</th><th>Issues</th><th>Run by</th><th>When</th></tr></thead>
+    <tbody>
+    {% for j in jobs %}
+      <tr class="clickable" data-href="{{ j.get_absolute_url }}">
+        <td><a href="{{ j.get_absolute_url }}"><strong>{{ j.wo_number|default:"—" }}</strong></a><br><span class="muted small">{{ j.reference }}{% if j.version > 1 %} · v{{ j.version }}{% endif %}</span></td>
+        <td class="cell-text">{{ j.customer|default:"—"|truncatechars:34 }}<br><span class="muted small">{% if j.po_number %}PO {{ j.po_number }}{% endif %} {{ j.product_code }}</span></td>
+        <td><span class="chip chip-{{ j.status }}">{{ j.get_status_display }}</span></td>
+        <td class="num">{% if j.ocr_pending %}<span class="chip chip-MISSING">Needs OCR</span>{% elif j.score is not None %}<strong style="color:{% if j.score >= 100 %}var(--ok){% elif j.score >= 80 %}var(--warn){% else %}var(--bad){% endif %}">{{ j.score|floatformat:"-1" }}%</strong>{% else %}—{% endif %}</td>
+        <td class="small">{% if j.status == "COMPLETED" %}{% if j.wrong_count or j.missing_count or j.additional_count %}<span class="issue-chips">{% if j.wrong_count %}<span class="chip chip-sm chip-WRONG">{{ j.wrong_count }} wrong</span>{% endif %}{% if j.missing_count %}<span class="chip chip-sm chip-MISSING">{{ j.missing_count }} missing</span>{% endif %}{% if j.additional_count %}<span class="chip chip-sm chip-ADDITIONAL">{{ j.additional_count }} additional</span>{% endif %}</span>{% else %}<span class="muted">None</span>{% endif %}{% else %}—{% endif %}</td>
+        <td class="small">{{ j.created_by }}</td>
+        <td class="small nowrap num">{{ j.created_at|date:"d M Y, H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="empty-cell">{% if searching %}No verifications match this search. <a href="{% url 'reports:history' %}">Clear the filters</a>{% else %}No verifications yet.{% if is_verifier_role %} <a href="{% url 'verification:new' %}">Run the first check</a>{% endif %}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" %}

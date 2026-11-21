@@ -1,0 +1,53 @@
+{% load ui %}
+{% if changed_pk %}{% for g in groups %}{% for r in g.rows %}{% if r.pk == changed_pk %}
+<p class="field-status" role="status">{% icon 'check' 16 %}<span>“{{ r.wo_key }}” is now in <strong>{{ g.title|lower }}</strong>. It applies from the next check.</span><a href="#field-{{ r.pk }}">Show it</a></p>
+{% endif %}{% endfor %}{% endfor %}{% endif %}
+{% for g in groups %}{% if g.rows or g.mode != "NEW" %}
+{% if g.mode == "IGNORED" %}<details class="panel field-group" data-field-group id="group-{{ g.mode|lower }}"{% if changed_pk %}{% for r in g.rows %}{% if r.pk == changed_pk %} open{% endif %}{% endfor %}{% endif %}>
+  <summary class="field-group-head">
+    <span class="field-group-title"><h2>{{ g.title }}</h2><span class="chip chip-neutral">{{ g.rows|length }}</span></span>
+    <span class="field-group-help">{{ g.help }}</span>
+    {% icon 'chevron' 18 'chev' %}
+  </summary>
+{% else %}<section class="panel field-group{% if g.mode == 'NEW' %} field-group-new{% endif %}" data-field-group id="group-{{ g.mode|lower }}" aria-labelledby="h-{{ g.mode|lower }}">
+  <div class="field-group-head">
+    <span class="field-group-title"><h2 id="h-{{ g.mode|lower }}">{{ g.title }}</h2><span class="chip {% if g.mode == 'NEW' %}chip-MISSING{% else %}chip-neutral{% endif %}">{{ g.rows|length }}</span></span>
+    <span class="field-group-help">{{ g.help }}</span>
+  </div>
+{% endif %}
+  <div class="table-wrap">
+    <table class="data field-table">
+      <colgroup><col class="c-name"><col class="c-rule"><col class="c-edit"></colgroup>
+      <thead><tr>
+        <th scope="col">Work order field</th>
+        <th scope="col">Rule</th>
+        <th scope="col"><span class="visually-hidden">Edit</span></th>
+      </tr></thead>
+      <tbody>
+      {% for r in g.rows %}
+        <tr id="field-{{ r.pk }}" class="{% if r.pk == changed_pk %}is-changed{% endif %}" data-search="{{ r.wo_key|lower }} {{ r.label|lower }} {{ r.example_value|lower|truncatechars:200 }}">
+          <td class="field-name">
+            <span class="field-key">{{ r.wo_key }}</span>
+            {% if r.is_block %}<span class="field-sub">Section · {{ r.label }}</span>
+            {% elif r.label != r.wo_key %}<span class="field-sub">Shown as {{ r.label }}</span>{% endif %}
+          </td>
+          <td class="field-rule">
+            <form method="post" action="{% url 'workorders:field_mode' r.pk %}" hx-post="{% url 'workorders:field_mode' r.pk %}" hx-target="#field-groups" hx-swap="innerHTML">
+              {% csrf_token %}
+              <span class="seg" role="group" aria-label="Rule for {{ r.wo_key }}">
+                {% for v, l in r.mode_choices %}<button type="submit" name="mode" value="{{ v }}" class="seg-btn seg-{{ v|lower }}" aria-pressed="{% if r.mode == v %}true{% else %}false{% endif %}">{{ l }}</button>{% endfor %}
+              </span>
+            </form>
+          </td>
+          <td class="nowrap field-edit"><a class="btn btn-sm btn-quiet" href="{% url 'workorders:field_update' r.pk %}" aria-label="Edit {{ r.wo_key }}">{% icon 'edit' 16 %}Edit</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty-cell">{% if g.mode == "REQUIRED" %}No fields are checked. Every label will show only additional text.{% elif g.mode == "ALLOWED" %}No fields are allowed without being checked.{% else %}No fields here.{% endif %}</td></tr>
+      {% endfor %}
+        <tr data-no-match hidden><td colspan="3" class="empty-cell">No field in this group matches.</td></tr>
+      </tbody>
+    </table>
+  </div>
+{% if g.mode == "IGNORED" %}</details>{% else %}</section>{% endif %}
+{% endif %}{% endfor %}
+

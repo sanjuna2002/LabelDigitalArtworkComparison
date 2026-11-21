@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Audit entry {{ entry.pk }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ entry.action }}</h1>
+    <p>{{ entry.timestamp|date:"l d F Y, H:i:s" }} · {{ entry.username|default:"system" }}</p>
+  </div>
+  <div class="page-actions"><a class="btn" href="{% url 'audit:log_list' %}">Back to audit log</a></div>
+</div>
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2>Entry</h2></div>
+    <dl class="kv panel-body">
+      <dt>Category</dt><dd>{{ entry.get_category_display }}</dd>
+      <dt>Record</dt><dd>{{ entry.object_type|default:"—" }} {{ entry.object_id }} {% if entry.object_repr %}· {{ entry.object_repr }}{% endif %}</dd>
+      <dt>Message</dt><dd>{{ entry.message|default:"—" }}</dd>
+      <dt>IP address</dt><dd>{{ entry.ip_address|default:"—" }}</dd>
+      <dt>Page</dt><dd>{{ entry.path|default:"—" }}</dd>
+      <dt>Browser</dt><dd class="small">{{ entry.user_agent|default:"—" }}</dd>
+    </dl>
+  </div>
+  <div class="stack">
+    {% if entry.before %}<div class="panel"><div class="panel-head"><h2>Before</h2></div><pre class="panel-body small" style="margin:0;white-space:pre-wrap">{{ entry.before|pprint }}</pre></div>{% endif %}
+    {% if entry.after %}<div class="panel"><div class="panel-head"><h2>After</h2></div><pre class="panel-body small" style="margin:0;white-space:pre-wrap">{{ entry.after|pprint }}</pre></div>{% endif %}
+    {% if entry.extra %}<div class="panel"><div class="panel-head"><h2>Extra</h2></div><pre class="panel-body small" style="margin:0;white-space:pre-wrap">{{ entry.extra|pprint }}</pre></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% load ui %}<div class="panel">
+  <div class="panel-body stack">
+    <div style="display:flex;gap:12px;align-items:center">
+      {% if not job.is_finished %}<span class="spinner" aria-hidden="true"></span>{% endif %}
+      <div>
+        <h1 style="font-size:20px">Checking {{ job.wo_number|default:"the artwork" }}</h1>
+        <p class="muted small">{{ job.reference }} · {{ job.get_status_display }}</p>
+      </div>
+      <span class="progress-pct num">{{ job.progress }}%</span>
+    </div>
+    <div class="meter" role="progressbar" aria-label="Check progress" aria-valuenow="{{ job.progress }}" aria-valuemin="0" aria-valuemax="100">
+      <span style="transform:scaleX({{ job.progress|as_fraction }})"></span>
+    </div>
+    <p class="progress-now" aria-live="polite">{{ job.progress_step|default:"Waiting to start…" }}</p>
+    <ol class="stages">
+      {% for s in stages %}
+      <li class="stage stage-{{ s.state }}">
+        <span class="stage-dot" aria-hidden="true">{% if s.state == "done" %}{% icon 'check' 12 %}{% endif %}</span>
+        <span>{{ s.label }}</span>
+        <span class="visually-hidden">{% if s.state == "done" %}(done){% elif s.state == "active" %}(in progress){% else %}(waiting){% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="small muted">You can leave this page; the result is saved in History when the check finishes.</p>
+  </div>
+</div>

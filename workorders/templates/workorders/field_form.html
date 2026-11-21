@@ -1,0 +1,117 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% if object %}{{ object.wo_key }}{% else %}Add field{% endif %} · Label fields{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if object %}{{ object.wo_key }}{% else %}Add a work order field{% endif %}</h1>
+    <p>{% if object.is_block %}A section of the work order. Its lines are compared exactly as printed.{% elif object %}Changes apply from the next check and are recorded in the audit log.{% else %}Add a field before it appears in a work order, or to check a field under a new name.{% endif %}</p>
+  </div>
+</div>
+
+<div class="field-form-layout">
+  <div class="panel">
+    <form method="post" class="form panel-body" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="msg msg-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <div class="form-row">
+        {% include "partials/_field.html" with field=form.wo_key %}
+        {% include "partials/_field.html" with field=form.label %}
+      </div>
+
+      <fieldset class="field rule-choice">
+        <legend class="label">Rule</legend>
+        {% for radio in form.mode %}
+        <label class="rule-option">
+          {{ radio.tag }}
+          <span class="rule-option-text">
+            <span class="rule-option-name">{{ radio.choice_label }}</span>
+            <span class="rule-option-help">{% if radio.data.value == "REQUIRED" %}Must be on the label exactly. Wrong or missing text is reported.{% elif radio.data.value == "ALLOWED" %}May be on the label. Matched when present, never reported missing, not scored.{% else %}Not compared. If it is printed on the label it shows as additional text.{% endif %}</span>
+          </span>
+        </label>
+        {% endfor %}
+        {{ form.mode.errors }}
+      </fieldset>
+
+      {% if form.formats_text %}
+      <div class="field">
+        <label for="{{ form.formats_text.id_for_label }}">{{ form.formats_text.label }}</label>
+        {{ form.formats_text }}
+        <span class="help">{{ form.formats_text.help_text }}</span>
+        {{ form.formats_text.errors }}
+      </div>
+      {% endif %}
+
+      <div class="page-actions">
+        <button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Add field{% endif %}</button>
+        <a class="btn btn-quiet" href="{% url 'workorders:field_list' %}{% if object %}#field-{{ object.pk }}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <aside class="panel field-aside" aria-labelledby="preview-h">
+    <div class="panel-head"><h2 id="preview-h">{% if object.is_block %}About this section{% else %}What the label must show{% endif %}</h2></div>
+    <div class="panel-body field-aside-body">
+      {% if object.is_block %}
+        <p>{% if object.block == "size" %}Each size in the size table must be on that size’s label, together with any text columns of the table (for example a pant length). Sizes are still used to tell the labels apart when this section is not checked.{% elif object.block == "brand" %}The brand heading of the work order, such as PINK or VICTORIA’S SECRET. It starts as allowed: matched when printed, never required.{% elif object.block == "care" %}Each care phrase from the care instructions, exactly as printed. Care symbols are not checked.{% else %}Each fibre line (for example “57% cotton/coton/…”) and each garment component line, exactly as printed.{% endif %}</p>
+      {% else %}
+        <div class="field">
+          <label for="preview-value">Work order value</label>
+          <input id="preview-value" class="input" type="text" value="{{ object.example_value|default:'' }}" placeholder="Type a value to try the formats" autocomplete="off" spellcheck="false">
+          <span class="help">{% if object.last_seen_wo %}From {{ object.last_seen_wo }}, {{ object.last_seen_at|timesince }} ago.{% else %}Not seen in a work order yet.{% endif %}</span>
+        </div>
+        <div>
+          <p class="label">Accepted on the label</p>
+          <ul class="preview-list" data-preview-list aria-live="polite"></ul>
+        </div>
+      {% endif %}
+      {% if object %}
+      <dl class="kv small">
+        {% if object.first_seen_wo %}<dt>First seen</dt><dd>{{ object.first_seen_wo }}</dd>{% endif %}
+        <dt>Last changed</dt><dd>{{ object.updated_at|date:"d M Y, H:i" }}{% if object.updated_by %} by {{ object.updated_by }}{% endif %}</dd>
+      </dl>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+
+{% if form.formats_text %}
+<script>
+/* Live preview: each accepted format with {v} replaced by the value. */
+(function () {
+  var formats = document.getElementById("{{ form.formats_text.id_for_label }}");
+  var value = document.getElementById("preview-value");
+  var list = document.querySelector("[data-preview-list]");
+  if (!formats || !value || !list) return;
+  function render() {
+    var v = value.value.trim();
+    var seen = {};
+    list.textContent = "";
+    formats.value.split(/\r?\n/).map(function (f) { return f.trim(); }).filter(Boolean).forEach(function (f) {
+      var li = document.createElement("li");
+      var ok = f.split("{v}").length === 2;
+      if (!ok) {
+        li.className = "preview-bad";
+        li.textContent = "“" + f + "” needs {v} once";
+      } else {
+        var text = f.replace("{v}", v || "value");
+        if (seen[text]) return;
+        seen[text] = true;
+        li.textContent = text;
+        if (!v) li.className = "preview-placeholder";
+      }
+      list.appendChild(li);
+    });
+    if (!list.children.length) {
+      var li = document.createElement("li");
+      li.className = "preview-bad";
+      li.textContent = "Add at least one format";
+      list.appendChild(li);
+    }
+  }
+  formats.addEventListener("input", render);
+  value.addEventListener("input", render);
+  render();
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="auth">
+  <section class="auth-side">
+    <a class="brand" href="#" style="color:#fff">{% brand_mark 32 %}<span class="brand-name">Label Verifier</span></a>
+    <div>
+      <h2>Check the label before it goes to print.</h2>
+      <p>Upload a work order and its label artwork. Every required line of text is checked character for character, on every size and every side.</p>
+      <div class="auth-legend">
+        <div><span class="chip chip-MATCHED">MATCHED</span> exactly as the work order asks</div>
+        <div><span class="chip chip-WRONG">WRONG</span> on the label, but not exact</div>
+        <div><span class="chip chip-MISSING">MISSING</span> required, not on the label</div>
+        <div><span class="chip chip-ADDITIONAL">ADDITIONAL</span> on the label, not in the work order</div>
+      </div>
+    </div>
+    <p class="small">Every sign-in, upload and result view is recorded in the audit log.</p>
+  </section>
+  <section class="auth-main">
+    <div class="auth-theme">{% include "partials/_theme_toggle.html" %}</div>
+    <div class="auth-card">
+      <div>
+        <h1>Sign in</h1>
+        <p class="muted" style="margin-top:6px">Use the account your administrator created for you.</p>
+      </div>
+      {% include "partials/_messages.html" %}
+      <form method="post" class="form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="msg msg-error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+        {% include "partials/_field.html" with field=form.username %}
+        {% include "partials/_field.html" with field=form.password %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary btn-block" type="submit" style="height:40px">Sign in</button>
+      </form>
+      <p class="small muted">Forgot your password? Ask an administrator to set a temporary one.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

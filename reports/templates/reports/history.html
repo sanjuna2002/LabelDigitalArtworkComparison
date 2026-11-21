@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>History</h1>
+    <p>Every verification ever run. Results are read-only; running a check again creates a new version.</p>
+  </div>
+  <div class="page-actions"><a class="btn" href="{% url 'reports:history_export' %}?{{ querystring }}">{% icon 'download' 16 %}Export Excel</a></div>
+</div>
+<div class="panel">
+  <form class="filters panel-body" method="get" style="border-bottom:1px solid var(--line)"
+        hx-get="{% url 'reports:history' %}" hx-target="#history-table" hx-trigger="input changed delay:350ms from:#q, change" hx-push-url="true">
+    <div class="field grow"><label for="q">Search</label><input id="q" type="text" name="q" value="{{ params.q }}" placeholder="Work order, PO, customer, product or VJ reference"></div>
+    <div class="field"><label for="result">Result</label>
+      <select id="result" name="result"><option value="">Any</option>
+        <option value="pass" {% if params.result == "pass" %}selected{% endif %}>Fully matched</option>
+        <option value="issues" {% if params.result == "issues" %}selected{% endif %}>Has issues</option></select></div>
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status"><option value="">Any</option>
+        {% for v, l in statuses %}<option value="{{ v }}" {% if params.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="user">Run by</label><input id="user" type="text" name="user" value="{{ params.user }}" placeholder="Username"></div>
+    <div class="field"><label for="date_from">From</label><input id="date_from" type="date" name="date_from" value="{{ params.date_from }}"></div>
+    <div class="field"><label for="date_to">To</label><input id="date_to" type="date" name="date_to" value="{{ params.date_to }}"></div>
+    <noscript><button class="btn" type="submit">Search</button></noscript>
+  </form>
+  <div id="history-table">{% include "reports/_history_table.html" %}</div>
+</div>
+{% endblock %}

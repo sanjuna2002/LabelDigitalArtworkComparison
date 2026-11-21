@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.sqlite3*
+staticfiles/
+storage/**/*
+!storage/**/.gitkeep
+demo_users.txt
+backups/
+
+# Customer sample documents: kept locally, never committed
+Single Side/
+Double Side/
+
+# Local editor / tool settings
+.vscode/
+.claude/

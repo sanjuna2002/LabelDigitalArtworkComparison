@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Users</h1>
+    <p>Admins manage users and read the audit log. Verifiers run checks. Viewers look up results.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'accounts:user_create' %}">{% icon 'plus' 16 %}Add user</a></div>
+</div>
+<div class="panel">
+  <form class="filters panel-body" method="get" style="border-bottom:1px solid var(--line)">
+    <div class="field grow"><label for="q">Search</label><input id="q" type="text" name="q" value="{{ request.GET.q }}" placeholder="Name, username or email"></div>
+    <div class="field"><label for="role">Role</label>
+      <select id="role" name="role"><option value="">All roles</option>
+        {% for v, l in roles %}<option value="{{ v }}" {% if request.GET.role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select></div>
+    <button class="btn" type="submit">{% icon 'search' 16 %}Filter</button>
+  </form>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td><span class="who"><span class="avatar">{{ u|initials }}</span>{{ u.get_full_name|default:u.username }}</span></td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.get_role_display }}</td>
+          <td>{% if not u.is_active %}<span class="chip chip-FAILED">Deactivated</span>{% elif u.is_locked %}<span class="chip chip-MISSING">Locked</span>{% elif u.must_change_password %}<span class="chip chip-neutral">Temporary password</span>{% else %}<span class="chip chip-COMPLETED">Active</span>{% endif %}</td>
+          <td class="nowrap">{{ u.last_login|date:"d M Y, H:i"|default:"Never" }}</td>
+          <td class="nowrap" style="text-align:right">
+            <a class="btn btn-sm" href="{% url 'accounts:user_update' u.pk %}">Edit</a>
+            <a class="btn btn-sm btn-quiet" href="{% url 'accounts:user_password_reset' u.pk %}">Reset password</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty-cell">No users match this filter.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

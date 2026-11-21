@@ -1,0 +1,17 @@
+{% for rv in r.reviews.all %}
+<div class="review-item"><strong>{{ rv.get_decision_display }}</strong> · {{ rv.user }} · {{ rv.created_at|date:"d M H:i" }}<br>{{ rv.reason }}</div>
+{% endfor %}
+{% if is_verifier_role or request.user.can_verify %}
+<details class="review-box">
+  <summary>Add review note</summary>
+  <form class="review-form" method="post" action="{% url 'verification:review' r.pk %}"
+        hx-post="{% url 'verification:review' r.pk %}" hx-target="#reviews-{{ r.pk }}" hx-swap="innerHTML">
+    {% csrf_token %}
+    <select name="decision" class="input" required aria-label="Decision">
+      {% for v, l in review_form.fields.decision.choices %}{% if v %}<option value="{{ v }}">{{ l }}</option>{% endif %}{% endfor %}
+    </select>
+    <textarea name="reason" class="input" rows="2" required placeholder="Why? (required)" aria-label="Reason"></textarea>
+    <button class="btn btn-sm" type="submit">Save note</button>
+  </form>
+</details>
+{% endif %}

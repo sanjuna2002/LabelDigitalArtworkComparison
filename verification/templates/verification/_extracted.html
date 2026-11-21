@@ -1,0 +1,101 @@
+{% load ui %}
+<div class="extracted-grid">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Work order text vs label text</h2>
+      <span class="muted small">{{ key|size_label }} · {{ g.rows|length }} rows</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data extracted-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Work order text</th>
+            <th>Label text (as extracted)</th>
+            <th class="num">Character similarity</th>
+            <th class="num">Word overlap</th>
+            <th class="num">CER</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in g.rows %}
+          {% with b=r.band %}
+          <tr>
+            <td class="nowrap">{{ r.label }}</td>
+            <td class="cell-text">{% if r.expected %}{{ r.expected }}{% else %}<span class="empty-cell">Not in the work order</span>{% endif %}</td>
+            <td class="cell-text">
+              {% if r.found %}{{ r.found }}{% else %}<span class="empty-cell">Nothing found</span>{% endif %}
+              {% if r.side or r.source %}<span class="side-tag">{% if r.side and r.side != "Label" %}{{ r.side }} · {% endif %}{% if r.source == "ocr" %}OCR{% elif r.source == "text_layer" %}PDF text layer{% endif %}</span>{% endif %}
+            </td>
+            <td class="num">
+              {% if r.char_similarity is not None %}
+              <span class="sim">
+                <span class="sim-bar band-{{ b.0 }}"><span style="transform:scaleX({{ r.char_similarity|as_fraction }})"></span></span>
+                <strong>{{ r.char_similarity|floatformat:1 }}%</strong>
+              </span>
+              <span class="side-tag band-text-{{ b.0 }}">{{ b.1 }}</span>
+              {% else %}<span class="muted">—</span>{% endif %}
+            </td>
+            <td class="num">{% if r.token_jaccard is not None %}{{ r.token_jaccard|floatformat:1 }}%{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td class="num">{% if r.cer is not None %}{{ r.cer|floatformat:1 }}%{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td><span class="chip chip-{{ r.status }}">{{ r.status }}</span></td>
+          </tr>
+          {% endwith %}
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside class="stack">
+    {% if rules_used %}
+    <div class="panel">
+      <div class="panel-head"><h2>Fields checked in this run</h2>{% if is_admin_role %}<a class="btn btn-sm btn-quiet" href="{% url 'workorders:field_list' %}">Label fields</a>{% endif %}</div>
+      <div class="panel-body stack small">
+        <div><p class="label">Checked on the label</p><p class="tokens" style="margin-top:6px">{% for n in rules_used.checked %}<span class="token">{{ n }}</span>{% empty %}<span class="muted">None</span>{% endfor %}</p></div>
+        {% if rules_used.allowed %}<div><p class="label">Allowed, not scored</p><p class="tokens" style="margin-top:6px">{% for n in rules_used.allowed %}<span class="token">{{ n }}</span>{% endfor %}</p></div>{% endif %}
+        <p class="muted">Any other work order field is not compared. These are the rules at the time of this check; re-run it to apply today’s rules.</p>
+      </div>
+    </div>
+    {% endif %}
+    <div class="panel">
+      <div class="panel-head"><h2>How similarity is scored</h2></div>
+      <div class="panel-body stack small">
+        <p><strong>Character similarity</strong> (main score) = 1 − edit distance ÷ length of the longer text, measured
+          character by character. One wrong letter or digit lowers it, and it works the same for Latin, accented and Chinese text.</p>
+        <p><strong>Word overlap</strong> (Jaccard) = shared words ÷ all words. It catches words that are missing or in a different order.</p>
+        <p><strong>CER</strong> (character error rate) = edits needed ÷ length of the work order text. Shown only for text read by OCR;
+          it is the standard OCR accuracy measure.</p>
+        <p class="muted">Meaning-based (embedding) similarity is not used: "57% cotton" and "75% cotton" mean almost the same to a
+          language model, which is the difference this check must catch.</p>
+        <dl class="bands">
+          <div><dt><span class="band-dot band-exact"></span>100%</dt><dd>Exact</dd></div>
+          <div><dt><span class="band-dot band-close"></span>90–99.9%</dt><dd>Very close: likely OCR or spacing, check visually</dd></div>
+          <div><dt><span class="band-dot band-different"></span>75–89.9%</dt><dd>Different</dd></div>
+          <div><dt><span class="band-dot band-absent"></span>below 75%</dt><dd>Not found</dd></div>
+        </dl>
+        <p class="muted">The decision (Matched / Wrong / Missing) still follows the exact-match rule; these scores measure how far apart the texts are.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>All text read from the label</h2></div>
+      <div class="panel-body stack">
+        {% for f in g.figures %}
+          {% for side in f.region.sides.all %}{% if side.lines.all %}
+          <div>
+            <h3 class="raw-head">{% if side.name == "Label" %}Label area {{ f.region.index }}{% else %}{{ side.name }}{% endif %}
+              <span class="muted small">· {% if side.source == "ocr" %}OCR{% elif side.source == "mixed" %}PDF text layer + OCR{% else %}PDF text layer{% endif %}{% if f.shared %} · shared by every size{% endif %}</span></h3>
+            <ol class="raw-lines">
+              {% for line in side.lines.all %}<li><span class="raw-src raw-{{ line.source }}">{% if line.source == "ocr" %}OCR{% else %}PDF{% endif %}</span><span class="cell-text">{{ line.clean_text }}</span></li>{% endfor %}
+            </ol>
+          </div>
+          {% endif %}{% endfor %}
+        {% empty %}
+          <p class="muted">No label for this size was found on the artwork.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+</div>

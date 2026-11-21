@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Checking {{ job.reference }}{% endblock %}
+{% block content %}
+<div class="progress-card">
+  <div hx-get="{% url 'verification:progress' job.pk %}" hx-trigger="every 1s" hx-swap="innerHTML">
+    {% include "verification/_progress_card.html" %}
+  </div>
+  <noscript><p class="small muted" style="margin-top:12px">Reload this page to see when the check is done.</p></noscript>
+</div>
+{% endblock %}

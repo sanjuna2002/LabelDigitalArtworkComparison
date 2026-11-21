@@ -1,0 +1,173 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ job.wo_number|default:job.reference }} results{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Verification results{% if job.wo_number %} · {{ job.wo_number }}{% endif %}</h1>
+    <p>{{ job.reference }}{% if job.version > 1 %} · version {{ job.version }}{% endif %}
+      {% if job.customer %} · {{ job.customer }}{% endif %}{% if job.po_number %} · PO {{ job.po_number }}{% endif %}
+      · run by {{ job.created_by }} on {{ job.created_at|date:"d M Y, H:i" }}</p>
+  </div>
+  <div class="page-actions">
+    {% if job.status == "COMPLETED" %}
+    <a class="btn" href="{% url 'reports:job_export' job.pk %}">{% icon 'download' 16 %}Excel</a>
+    <button class="btn" type="button" onclick="window.print()">{% icon 'print' 16 %}Print</button>
+    {% endif %}
+    {% if is_verifier_role %}
+    <form method="post" action="{% url 'verification:rerun' job.pk %}">{% csrf_token %}
+      <button class="btn" type="submit">{% icon 'refresh' 16 %}Run again</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if job.status == "FAILED" %}
+<div class="panel">
+  <div class="panel-body stack">
+    <div class="notice" style="background:var(--bad-bg);color:var(--bad-ink)">{% icon 'alert' %}<div><strong>The check could not finish.</strong><br>{{ job.error_message }}</div></div>
+    <p class="muted">If the artwork belongs to a different work order, upload the matching pair from <a href="{% url 'verification:new' %}">New verification</a>.</p>
+  </div>
+</div>
+{% else %}
+
+{% if job.warnings %}
+<div class="notice" style="margin-bottom:16px">{% icon 'alert' %}
+  <div><strong>Read before relying on this result</strong>
+    <ul>{% for w in job.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    {% if job.new_fields and is_admin_role %}<p style="margin-top:6px"><a href="{% url 'workorders:field_list' %}#group-new" style="color:inherit;font-weight:600">Decide on the new field{{ job.new_fields|length|pluralize }} in Label fields</a>, then re-run this check.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="panel result-bar">
+  <div class="view-tabs" role="tablist" aria-label="Result view">
+    <button class="view-tab" type="button" role="tab" data-view-tab="compliance" aria-selected="true">Compliance analysis</button>
+    <button class="view-tab" type="button" role="tab" data-view-tab="extracted" aria-selected="false">Extracted data</button>
+  </div>
+  {% if groups|length > 1 %}
+  <div class="size-tabs" role="tablist" aria-label="Label sizes">
+    {% for key, g in groups.items %}
+    <button class="size-tab" type="button" role="tab" data-size-tab="{{ key }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+      <span class="dot{% if g.issues %} has-issues{% endif %}"></span>{{ key|size_label }}{% if g.issues %} · {{ g.issues }}{% endif %}
+    </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+{% for key, g in groups.items %}
+<section data-size-panel="{{ key }}" {% if not forloop.first %}hidden{% endif %} aria-label="{{ key|size_label }}">
+<div data-view-panel="extracted" hidden>{% include "verification/_extracted.html" %}</div>
+<div class="results-layout" data-view-panel="compliance">
+  <div class="panel label-viewer enter">
+    <div class="panel-head"><h2>Scanned label</h2><span class="muted small">{{ key|size_label }}</span></div>
+    <div class="scan">
+      {% for f in g.figures %}
+      <figure>
+        <div class="scan-frame">
+          {% if f.region.crop_path %}<img src="{% url 'media' f.region.crop_path %}" alt="Artwork crop, {{ key|size_label }}{% if f.sides %}, {{ f.sides }}{% endif %}" loading="lazy">{% endif %}
+          {% for m in f.marks %}
+          <span class="mark-box" data-result="{{ m.row.pk }}" style="left:{{ m.box.left }}%;top:{{ m.box.top }}%;width:{{ m.box.width }}%;height:{{ m.box.height }}%;color:{% if m.row.status == 'MATCHED' %}#16a34a{% elif m.row.status == 'WRONG' %}#dc2626{% else %}#4f46e5{% endif %}"></span>
+          <span class="mark mark-{{ m.row.status }}" data-result="{{ m.row.pk }}" style="left:{{ m.left }}%;top:{{ m.top }}%" title="{{ m.row.label }}: {{ m.row.status|status_text }}">
+            {% if m.row.status == "MATCHED" %}{% icon 'check' 11 %}{% elif m.row.status == "WRONG" %}{% icon 'x' 11 %}{% else %}{% icon 'plus-small' 11 %}{% endif %}
+          </span>
+          {% endfor %}
+        </div>
+        <figcaption>{% if f.sides %}{{ f.sides }}{% else %}Label area {{ f.region.index }}{% endif %}{% if f.shared %} · shared by every size{% endif %}{% if f.region.text_source == "ocr" %} · read by OCR{% elif f.region.text_source == "mixed" %} · text layer + OCR{% elif f.region.text_source == "none" %} · outlined text, not read{% elif f.region.text_source == "partial" %} · outlined text partly not read{% endif %}{% if f.region.crop_path %} · <a href="{% url 'media' f.region.crop_path %}" target="_blank" rel="noopener">Open full size</a>{% endif %}</figcaption>
+      </figure>
+      {% empty %}
+      <p class="muted">No label for this size was found on the artwork.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel enter">
+    <div class="compliance-head">
+      <div class="compliance-top">
+        <h2>Compliance analysis</h2>
+        {% if job.ocr_pending %}<span class="score-pill" style="background:var(--warn-fill)">No score · OCR needed</span>{% else %}
+        <span class="score-pill {% if g.score >= 100 %}pass{% elif g.score >= 80 %}warn{% else %}fail{% endif %}">{{ g.score|floatformat:"-1" }}% match score</span>{% endif %}
+      </div>
+      {% if not job.ocr_pending %}<div class="meter {% if g.score >= 100 %}pass{% elif g.score >= 80 %}warn{% else %}fail{% endif %}"><span style="transform:scaleX({{ g.score|as_fraction }})"></span></div>{% endif %}
+      <div class="counts">
+        <span class="chip chip-MATCHED">{{ g.counts.MATCHED }} matched</span>
+        <span class="chip chip-WRONG">{{ g.counts.WRONG }} wrong</span>
+        <span class="chip chip-MISSING">{{ g.counts.MISSING }} missing</span>
+        <span class="chip chip-ADDITIONAL">{{ g.counts.ADDITIONAL }} additional</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data results-table">
+        <thead><tr><th>Client's requirement</th><th>Label information</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for r in g.rows %}
+          <tr class="result-row" id="row-{{ r.pk }}" data-result="{{ r.pk }}" tabindex="0">
+            <td>
+              <span class="cell-label">{{ r.label }}</span>
+              {% if r.status == "ADDITIONAL" %}<span class="empty-cell">Not in the work order</span>{% else %}<span class="cell-text">{{ r.expected }}</span>{% endif %}
+            </td>
+            <td>
+              {% if r.status == "MISSING" %}<span class="found-missing">-- Missing --</span>{% else %}<span class="cell-text">{{ r.found }}</span>{% endif %}
+              {% if r.side and r.side != "Label" %}<span class="side-tag">{{ r.side }}{% if r.source == "ocr" %} · OCR{% endif %}</span>{% elif r.source == "ocr" %}<span class="side-tag">OCR</span>{% endif %}
+              {% if r.note and r.status != "MATCHED" or r.is_informational %}<p class="note">{{ r.note }}</p>{% endif %}
+            </td>
+            <td>
+              <span class="chip chip-{{ r.status }}">{{ r.status }}</span>
+              {% if r.status != "MATCHED" %}<div id="reviews-{{ r.pk }}">{% include "verification/_reviews.html" %}</div>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+{% endfor %}
+
+<div class="grid-2" style="margin-top:16px">
+  <details class="panel section">
+    <summary>Work order {{ work_order.wo_number }} <span class="chev">{% icon 'chevron' 16 %}</span></summary>
+    <div class="panel-body">
+      <dl class="kv">
+        <dt>Brand</dt><dd>{{ work_order.brand|default:"—" }}</dd>
+        <dt>Customer</dt><dd>{{ work_order.customer|default:"—" }}</dd>
+        <dt>PO number</dt><dd>{{ work_order.po_number|default:"—" }}</dd>
+        <dt>Product</dt><dd>{{ work_order.product_code|default:"—" }} {{ work_order.product_description }}</dd>
+        <dt>Season</dt><dd>{{ work_order.season|default:"—" }}</dd>
+        <dt>Care code</dt><dd>{{ work_order.care_code|default:"—" }} <span class="muted small">(symbols not checked)</span></dd>
+        <dt>Sizes</dt><dd>{% for s in work_order.sizes %}{{ s.size }}{% if s.quantity %} ({{ s.quantity }}){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}No size breakdown{% endfor %}</dd>
+      </dl>
+      <h3 style="margin:18px 0 8px">Required text ({{ requirements|length }})</h3>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Field</th><th>Expected on label</th><th>Size</th></tr></thead>
+        <tbody>{% for q in requirements %}<tr><td class="nowrap">{{ q.label }}{% if q.is_allowed_only %} <span class="muted small">(allowed)</span>{% endif %}</td><td class="cell-text">{{ q.expected_value }}{% if q.variants|length > 1 %}<br><span class="muted small">Also accepted: {{ q.variants|slice:"1:"|join:" · " }}</span>{% endif %}</td><td class="small">{{ q.size_key|default:"All" }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </details>
+
+  <details class="panel section">
+    <summary>Files, OCR and history <span class="chev">{% icon 'chevron' 16 %}</span></summary>
+    <div class="panel-body stack">
+      <dl class="kv">
+        <dt>Work order</dt><dd><a href="{% url 'media' job.work_order_doc.file.name %}">{{ job.work_order_doc.original_name }}</a><br><span class="muted small">SHA-256 {{ job.work_order_doc.sha256|truncatechars:20 }}</span></dd>
+        <dt>Artwork</dt><dd><a href="{% url 'media' job.artwork_doc.file.name %}">{{ job.artwork_doc.original_name }}</a><br><span class="muted small">SHA-256 {{ job.artwork_doc.sha256|truncatechars:20 }}</span></dd>
+        <dt>WO on artwork</dt><dd>{{ artwork.wo_number_on_artwork|default:"Not readable" }}</dd>
+        <dt>Label areas</dt><dd>{{ regions|length }}</dd>
+        <dt>OCR calls</dt><dd>{{ ocr_calls|length }}{% for c in ocr_calls %}{% if not c.success %} · <span style="color:var(--bad)">failed: {{ c.error|truncatechars:60 }}</span>{% endif %}{% endfor %}</dd>
+        <dt>Finished</dt><dd>{{ job.completed_at|date:"d M Y, H:i:s" }}</dd>
+      </dl>
+      {% if artwork.preview_path %}<a href="{% url 'media' artwork.preview_path %}" target="_blank" rel="noopener">Open the full artwork page</a>{% endif %}
+      {% if history %}
+      <div>
+        <h3 style="margin-bottom:6px">Other checks of {{ job.wo_number }}</h3>
+        <ul class="activity" style="border:1px solid var(--line);border-radius:var(--radius-sm)">
+          {% for h in history %}<li><a href="{{ h.get_absolute_url }}">{{ h.reference }}</a><span class="muted small">v{{ h.version }} · {{ h.created_at|date:"d M Y H:i" }} · {% if h.score is not None %}{{ h.score|floatformat:"-1" }}%{% else %}{{ h.get_status_display }}{% endif %}</span></li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </details>
+</div>
+{% endif %}
+{% endblock %}

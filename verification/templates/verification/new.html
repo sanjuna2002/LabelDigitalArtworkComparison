@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}New verification{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>New verification</h1>
+    <p>Upload one work order and the artwork made for it. The check takes a few seconds; outlined artwork is read with OCR.</p>
+  </div>
+</div>
+<form method="post" enctype="multipart/form-data" class="stack" data-upload novalidate>
+  {% csrf_token %}
+  <div class="panel">
+    <div class="panel-body">
+      <div class="dropzones">
+        {% for field in form %}
+        <div class="field">
+          <span class="label">{{ field.label }}</span>
+          <label class="dropzone{% if field.errors %} has-error{% endif %}" for="{{ field.id_for_label }}">
+            {% icon 'upload' 28 %}
+            <span class="hint"><strong>Choose a PDF</strong> or drop it here<br><span class="small muted">{% if forloop.first %}The ITL LabelVantage order form{% else %}The artwork proof, single or double side{% endif %}</span></span>
+            <span class="file-name"></span>
+            {{ field }}
+          </label>
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="panel-head submit-row" style="border-top:1px solid var(--line);border-bottom:0">
+      <ol class="steps-list small">
+        <li>The artwork's work order number must match the work order.</li>
+        <li>Every required line is checked character for character, on every size and side.</li>
+        <li>Both files are kept in storage with their SHA-256 fingerprint for the audit trail.</li>
+      </ol>
+      <button class="btn btn-primary" type="submit" data-busy-text="Uploading…">{% icon 'check' 16 %}Run verification</button>
+    </div>
+    <div class="upload-progress" data-upload-progress hidden>
+      <div class="upload-progress-top"><span data-upload-text>Uploading the PDFs…</span><span class="num" data-upload-pct>0%</span></div>
+      <div class="meter" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-upload-bar style="transform:scaleX(0)"></span></div>
+    </div>
+  </div>
+</form>
+{% endblock %}

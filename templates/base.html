@@ -1,0 +1,72 @@
+{% load static ui %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    /* Resolve the theme before first paint: saved choice, else the system setting. */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("lv-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <title>{% block title %}Label Verifier{% endblock %} · Label Verifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='20' rx='4' fill='%231d6ff2'/%3E%3Cpath d='M13 16.5l3.2 3.2L23 12.8' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% block body %}
+<div class="shell">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{% url 'reports:dashboard' %}">
+      {% brand_mark 30 %}
+      <span class="brand-name">Label Verifier<span class="brand-sub">Artwork vs work order</span></span>
+    </a>
+    <nav class="nav">
+      <a href="{% url 'reports:dashboard' %}" {% if request.path == '/reports/' %}aria-current="page"{% endif %}>{% icon 'dashboard' %}Dashboard</a>
+      {% if is_verifier_role %}
+      <a href="{% url 'verification:new' %}" {% nav_current '/verification/new' %}>{% icon 'plus' %}New verification</a>
+      {% endif %}
+      <a href="{% url 'reports:history' %}" {% nav_current '/reports/history' %}>{% icon 'history' %}History</a>
+      {% if is_admin_role %}
+      <span class="nav-group">Administration</span>
+      <a href="{% url 'accounts:user_list' %}" {% nav_current '/accounts/users' %}>{% icon 'users' %}Users</a>
+      <a href="{% url 'workorders:field_list' %}" {% nav_current '/label-fields/' %}>{% icon 'fields' %}Label fields{% if new_field_count %}<span class="nav-count" title="{{ new_field_count }} new work order field{{ new_field_count|pluralize }} waiting for a decision">{{ new_field_count }}</span>{% endif %}</a>
+      <a href="{% url 'audit:log_list' %}" {% nav_current '/audit/' %}>{% icon 'audit' %}Audit log</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+      <div class="who">
+        <span class="avatar">{{ request.user|initials }}</span>
+        <span class="who-text">
+          <span class="who-name">{{ request.user }}</span>
+          <span class="who-role">{{ request.user.get_role_display }}</span>
+        </span>
+      </div>
+      <div class="foot-actions">
+        <a class="btn btn-sm btn-quiet" href="{% url 'accounts:password_change' %}">{% icon 'key' 16 %}Password</a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+          <button class="btn btn-sm btn-quiet" type="submit">{% icon 'logout' 16 %}Sign out</button>
+        </form>
+        {% include "partials/_theme_toggle.html" %}
+      </div>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    {% include "partials/_messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+<script src="{% static 'js/app.js' %}?v=2" defer></script>
+</body>
+</html>

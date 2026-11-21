@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit {{ object.username }}{% else %}Add user{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if object %}Edit {{ object.username }}{% else %}Add user{% endif %}</h1>
+    <p>{% if object %}Changes to role and status are recorded in the audit log.{% else %}A temporary password is generated when you create the user. You see it once, on the next screen.{% endif %}</p>
+  </div>
+</div>
+<div class="panel" style="max-width:720px">
+  <form method="post" class="form panel-body" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="msg msg-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="form-row">
+      {% if form.username %}{% include "partials/_field.html" with field=form.username %}{% endif %}
+      {% include "partials/_field.html" with field=form.email %}
+    </div>
+    <div class="form-row">
+      {% include "partials/_field.html" with field=form.first_name %}
+      {% include "partials/_field.html" with field=form.last_name %}
+    </div>
+    <div class="form-row">
+      {% include "partials/_field.html" with field=form.department %}
+      {% include "partials/_field.html" with field=form.role %}
+    </div>
+    {% if form.is_active %}{% include "partials/_field.html" with field=form.is_active %}{% endif %}
+    <div class="page-actions">
+      <button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Create user{% endif %}</button>
+      <a class="btn btn-quiet" href="{% url 'accounts:user_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
