@@ -298,9 +298,8 @@ def outlined_rows(drawings, region: BBox, lines: list[TextLine]) -> int:
     """Count text-like rows drawn as vector glyphs (outlined text) in a region.
 
     Glyph art = small filled shapes (dark or coloured ink) lower than 8 mm.
-    Rows already covered by the text layer don't count. A logo is one or two
-    rows, so callers treat >= 3 rows as "this label has outlined text".
-    """
+    Rows already covered by the text layer don't count. Any row means part of
+    the label can only be read by OCR (outlined text, or a brand logo)."""
     covered = [l.bbox for l in lines if _inside(l.bbox, region)]
     rows: list[tuple[float, float]] = []
     for d in drawings:

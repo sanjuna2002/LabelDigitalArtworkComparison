@@ -26,7 +26,7 @@ from .wo_parser import parse_work_order
 logger = logging.getLogger(__name__)
 
 MIN_TEXT_LAYER_CHARS = 5    # below this a region is treated as outlined text -> OCR
-OUTLINED_ROWS_FOR_OCR = 3   # this many rows of vector glyphs -> OCR even if some live text exists
+OUTLINED_ROWS_FOR_OCR = 1   # any row of vector glyphs (outlined text or a logo) -> OCR, so no label text is skipped
 
 
 @dataclass
@@ -250,14 +250,12 @@ def _ocr_region(page, region, ri: int, dirs: OutputDirs, ocr: OcrSpaceClient,
         lines = per_panel[id(panel)]
         if merge:
             live = [l for l in panel.lines if l.source == "text_layer"]
-            if not positioned[id(panel)]:
-                # no usable positions: drop OCR lines that repeat live text, keep the rest in OCR order
-                live_text = {re.sub(r"\s+", "", t.text) for t in live}
-                extra = [l for l in lines if re.sub(r"\s+", "", l.text) not in live_text]
-                panel.lines = live + extra
-            else:
-                extra = [l for l in lines if not any(_overlaps(l.bbox, t.bbox) for t in live)]
-                panel.lines = sorted(live + extra, key=lambda l: (round(l.bbox[1] / 3), l.bbox[0])) if extra else live
+            # OCR re-reads live text too; the text layer is exact, so OCR keeps only what it adds
+            live_text = re.sub(r"\s+", "", "".join(t.text for t in live))
+            extra = [l for l in lines if re.sub(r"\s+", "", l.text) not in live_text]
+            if positioned[id(panel)]:
+                extra = [l for l in extra if not any(_overlaps(l.bbox, t.bbox) for t in live)]
+            panel.lines = _merge_in_order(live, extra, positioned[id(panel)])
             panel.source = "mixed"
             added += len(extra)
         else:
@@ -267,6 +265,26 @@ def _ocr_region(page, region, ri: int, dirs: OutputDirs, ocr: OcrSpaceClient,
     if records:
         records[-1].line_count = added
     return records
+
+
+def _merge_in_order(live: list[TextLine], extra: list[TextLine], positioned: bool) -> list[TextLine]:
+    """Add OCR lines to a side's text-layer lines without breaking the text layer's reading order.
+
+    Horizontal text: sort everything top to bottom. Sideways text (lines taller
+    than wide): the text layer's own order is the reading order, so it is kept,
+    and OCR lines go before it when they sit left of / above it, else after it.
+    """
+    if not extra:
+        return live
+    if not positioned:
+        return live + extra
+    sideways = sum((l.bbox[3] - l.bbox[1]) > (l.bbox[2] - l.bbox[0]) for l in live) * 2 > len(live)
+    if not sideways:
+        return sorted(live + extra, key=lambda l: (round(l.bbox[1] / 3), l.bbox[0]))
+    x0 = min(l.bbox[0] for l in live)
+    y0 = min(l.bbox[1] for l in live)
+    before = [l for l in extra if (l.bbox[0] + l.bbox[2]) / 2 < x0 or (l.bbox[1] + l.bbox[3]) / 2 < y0]
+    return before + live + [l for l in extra if l not in before]
 
 
 def _ocr_unit(page, bbox, panels, ri, suffix, dirs, ocr, dpi, per_panel, positioned) -> OcrCallRecord:
