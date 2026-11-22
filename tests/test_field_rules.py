@@ -237,7 +237,7 @@ class FieldRulePageTests(TestCase):
         self.client.force_login(self.admin)
         r = self.client.get(job.get_absolute_url())
         self.assertContains(r, "Decide on the new field")
-        self.assertContains(r, "Fields checked in this run")
+        self.assertContains(r, "Fields used for comparison")
         self.assertContains(r, 'class="nav-count"')
         r = self.client.get(reverse("workorders:field_list"))
         self.assertContains(r, "New fields")

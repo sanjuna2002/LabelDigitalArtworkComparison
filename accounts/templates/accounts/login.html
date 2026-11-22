@@ -19,12 +19,9 @@
   <section class="auth-main">
     <div class="auth-theme">{% include "partials/_theme_toggle.html" %}</div>
     <div class="auth-card">
-      <div>
-        <h1>Sign in</h1>
-        <p class="muted" style="margin-top:6px">Use the account your administrator created for you.</p>
-      </div>
+      <h1>Sign in</h1>
       {% include "partials/_messages.html" %}
-      <form method="post" class="form" novalidate>
+      <form method="post" class="form" novalidate autocomplete="off">
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="msg msg-error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
         {% include "partials/_field.html" with field=form.username %}

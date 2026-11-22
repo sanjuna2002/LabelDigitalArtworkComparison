@@ -143,22 +143,38 @@
     if (state.view && state.view !== "compliance") parts.push("view=" + state.view);
     try { history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search); } catch (e) {}
   };
+  // "__all" shows every size, one after another; printing follows whatever is shown.
+  var printScope = document.querySelector("[data-print-scope]");
+  var printBtn = document.querySelector("[data-print-btn]");
+  var syncPrintScope = function () {
+    var all = state.size === "__all";
+    var sizeTab = Array.prototype.find.call(tabs, function (t) { return t.dataset.sizeTab === state.size; });
+    var sizeText = !tabs.length ? "" : all ? "All sizes" : (sizeTab ? sizeTab.textContent.replace(/\s+·\s+\d+\s*$/, "").trim() : "");
+    var viewText = state.view === "extracted" ? "Extracted data" : "Compliance analysis";
+    if (printScope) printScope.textContent = viewText + (sizeText ? " · " + sizeText : "");
+    if (printBtn) printBtn.title = "Print " + (sizeText ? sizeText.toLowerCase() === "all sizes" ? "all sizes" : "size " + sizeText : "this result");
+  };
   var showSize = function (key) {
     state.size = key;
+    var all = key === "__all";
     tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.sizeTab === key ? "true" : "false"); });
-    document.querySelectorAll("[data-size-panel]").forEach(function (p) { p.hidden = p.dataset.sizePanel !== key; });
+    document.querySelectorAll("[data-size-panel]").forEach(function (p) { p.hidden = !all && p.dataset.sizePanel !== key; });
+    document.body.classList.toggle("showing-all-sizes", all);
+    syncPrintScope();
     saveHash();
   };
   var showView = function (view) {
     state.view = view;
     viewTabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.viewTab === view ? "true" : "false"); });
     document.querySelectorAll("[data-view-panel]").forEach(function (p) { p.hidden = p.dataset.viewPanel !== view; });
+    syncPrintScope();
     saveHash();
   };
   tabs.forEach(function (t) { t.addEventListener("click", function () { showSize(t.dataset.sizeTab); }); });
   viewTabs.forEach(function (t) { t.addEventListener("click", function () { showView(t.dataset.viewTab); }); });
   if (tabs.length) {
-    var start = Array.prototype.find.call(tabs, function (t) { return t.dataset.sizeTab === state.size; }) || tabs[0];
+    var start = Array.prototype.find.call(tabs, function (t) { return t.dataset.sizeTab === state.size; })
+      || Array.prototype.find.call(tabs, function (t) { return t.dataset.sizeTab !== "__all"; }) || tabs[0];
     showSize(start.dataset.sizeTab);
   }
   if (viewTabs.length) showView(state.view === "extracted" ? "extracted" : "compliance");
