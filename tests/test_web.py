@@ -3,7 +3,9 @@
 import shutil
 import tempfile
 import unittest
+from contextlib import ExitStack
 from datetime import timedelta
+from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -14,7 +16,7 @@ from accounts.models import User
 from audit.models import AuditLog
 from verification.models import MatchResult, VerificationJob
 
-from .samples import available, pair
+from .samples import available, pair, perfect_ocr
 
 TMP_MEDIA = tempfile.mkdtemp(prefix="labelcheck_test_media_")
 
@@ -128,11 +130,15 @@ class WebTests(TestCase):
             AuditLog.objects.all().delete()
 
     # --- upload -> result -------------------------------------------------
-    def _upload(self, wo_number, artwork_number=None):
+    def _upload(self, wo_number, artwork_number=None, ocr=True):
+        """Upload a sample pair. With `ocr`, OCR reads the labels perfectly (tests.samples.perfect_ocr)."""
         wo, _ = pair(wo_number)
         _, art = pair(artwork_number or wo_number)
         self.client.force_login(self.verifier)
-        with self.captureOnCommitCallbacks(execute=True):
+        with ExitStack() as stack:
+            if ocr:
+                stack.enter_context(perfect_ocr(patch_service=True))
+            stack.enter_context(self.captureOnCommitCallbacks(execute=True))
             r = self.client.post(reverse("verification:new"), {
                 "work_order": SimpleUploadedFile(wo.name, wo.read_bytes(), "application/pdf"),
                 "artwork": SimpleUploadedFile(art.name, art.read_bytes(), "application/pdf")})
@@ -154,6 +160,7 @@ class WebTests(TestCase):
         self.assertTrue({"document.uploaded", "job.created", "job.started", "job.completed", "result.viewed"} <= actions)
 
     @unittest.skipUnless(available(), "sample folders not present")
+    @mock.patch("engine.rules.OCR_IGNORE_SPACING", False)  # so the CA spacing is WRONG
     def test_results_have_extracted_tab_scores_and_no_label_type(self):
         job = self._upload("SW02184898W")
         r = self.client.get(reverse("verification:result", args=[job.pk]))
@@ -195,12 +202,16 @@ class WebTests(TestCase):
         self.assertTrue(AuditLog.objects.filter(action="job.pair_mismatch").exists())
 
     @unittest.skipUnless(available(), "sample folders not present")
-    def test_outlined_artwork_has_no_score_without_ocr(self):
-        job = self._upload("SW02191273W")
-        self.assertTrue(job.ocr_pending)
-        self.assertIsNone(job.score)
+    def test_no_artwork_has_a_score_without_ocr(self):
+        # outlined artwork and an artwork with a PDF text layer alike
+        for wo in ("SW02191273W", "SW02186811W"):
+            with self.subTest(wo=wo):
+                job = self._upload(wo, ocr=False)
+                self.assertTrue(job.ocr_pending)
+                self.assertIsNone(job.score)
 
     @unittest.skipUnless(available(), "sample folders not present")
+    @mock.patch("engine.rules.OCR_IGNORE_SPACING", False)  # so the CA spacing is WRONG
     def test_history_search_review_and_export(self):
         job = self._upload("SW02184898W")
         r = self.client.get(reverse("reports:history"), {"q": "1848"})
@@ -223,6 +234,57 @@ class WebTests(TestCase):
             "artwork": SimpleUploadedFile("b.txt", b"hello", "text/plain")})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(VerificationJob.objects.count(), 0)
+
+    # --- no internet: OCR is online, so a check must not start ---------------
+    def _post_pair(self):
+        return self.client.post(reverse("verification:new"), {
+            "work_order": SimpleUploadedFile("wo.pdf", b"%PDF-1.4 wo", "application/pdf"),
+            "artwork": SimpleUploadedFile("art.pdf", b"%PDF-1.4 art", "application/pdf")})
+
+    @override_settings(OCR_SPACE_API_KEY="test-key")
+    @mock.patch("verification.connectivity.ocr_reachable", return_value=False)
+    def test_offline_upload_is_refused_with_message(self, _reachable):
+        self.client.force_login(self.verifier)
+        # the guard runs before anything is stored, so the PDFs are never opened
+        with mock.patch("verification.forms.validate_upload"), mock.patch("verification.views.create_job") as create:
+            r = self._post_pair()
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "No internet connection")
+        create.assert_not_called()
+        self.assertEqual(VerificationJob.objects.count(), 0)
+        self.assertTrue(AuditLog.objects.filter(action="ocr.offline").exists())
+
+    @override_settings(OCR_SPACE_API_KEY="test-key")
+    @mock.patch("verification.connectivity.ocr_reachable", return_value=True)
+    def test_online_upload_goes_ahead(self, _reachable):
+        self.client.force_login(self.verifier)
+        with mock.patch("verification.forms.validate_upload"), mock.patch("verification.views.create_job") as create:
+            create.return_value = mock.Mock(pk=1)
+            r = self._post_pair()
+        self.assertEqual(r.status_code, 302)
+        create.assert_called_once()
+
+    @override_settings(OCR_SPACE_API_KEY="test-key")
+    def test_connectivity_endpoint(self):
+        self.client.force_login(self.verifier)
+        url = reverse("verification:connectivity")
+        with mock.patch("verification.connectivity.ocr_reachable", return_value=False):
+            data = self.client.get(url).json()
+        self.assertFalse(data["online"])
+        self.assertIn("No internet connection", data["message"])
+        with mock.patch("verification.connectivity.ocr_reachable", return_value=True):
+            self.assertEqual(self.client.get(url).json(), {"online": True, "message": ""})
+
+    def test_connectivity_not_needed_without_ocr_key(self):
+        self.client.force_login(self.verifier)
+        with mock.patch("verification.connectivity.ocr_reachable", return_value=False) as reach:
+            self.assertTrue(self.client.get(reverse("verification:connectivity")).json()["online"])
+        reach.assert_not_called()
+
+    def test_connectivity_requires_verifier(self):
+        self.client.force_login(self.viewer)
+        r = self.client.get(reverse("verification:connectivity"))
+        self.assertNotEqual(r.status_code, 200)
 
     def test_media_requires_login(self):
         r = self.client.get("/media/previews/x.png")

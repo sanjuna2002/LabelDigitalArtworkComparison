@@ -82,7 +82,7 @@ class Panel:
     number: int               # sort order for joining text across sides
     bbox: BBox
     lines: list[TextLine] = field(default_factory=list)
-    source: str = "text_layer"
+    source: str = "ocr"
     crop_path: str | None = None
 
 
@@ -94,7 +94,7 @@ class LabelRegion:
     size_key: str | None = None  # size printed in this region, None = shared region
     crop_path: str | None = None
     outlined_rows: int = 0       # rows of vector glyphs not covered by the text layer
-    text_source: str = "text_layer"  # text_layer | ocr | none
+    text_source: str = "none"    # ocr | none (label text is read only by OCR)
 
 
 @dataclass

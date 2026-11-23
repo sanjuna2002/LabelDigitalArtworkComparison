@@ -238,6 +238,19 @@ table.data tbody tr { transition: background-color 120ms ease; }
 .notice { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--warn-bg); color: var(--warn-ink); }
 .notice svg { flex: none; width: 18px; height: 18px; stroke: currentColor; margin-top: 1px; }
 .notice ul { margin: 4px 0 0; padding-left: 18px; }
+.notice-bad { background: var(--bad-bg); color: var(--bad-ink); }
+/* Upload page: shown while the OCR service can't be reached. */
+.offline-notice { align-items: flex-start; }
+.offline-notice[hidden] { display: none; }
+.offline-notice-body { flex: 1; min-width: 0; }
+.offline-notice-body strong { display: block; }
+.offline-notice .btn { flex: none; align-self: center; }
+.offline-notice:not([hidden]) {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) { .offline-notice:not([hidden]) { transition: opacity 150ms ease; @starting-style { transform: none; } } }
+@media (max-width: 480px) { .offline-notice { flex-wrap: wrap; } .offline-notice .btn { margin-left: 28px; } }
 
 /* ---------- dashboard ---------- */
 .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }

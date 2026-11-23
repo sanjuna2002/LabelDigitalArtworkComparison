@@ -4,11 +4,22 @@
 <div class="page-head">
   <div>
     <h1>New verification</h1>
-    <p>Upload one work order and the artwork made for it. The check takes a few seconds; outlined artwork is read with OCR.</p>
+    <p>Upload one work order and the artwork made for it. Every label on the artwork is read with OCR, so the check takes a few seconds per label.</p>
   </div>
 </div>
-<form method="post" enctype="multipart/form-data" class="stack" data-upload novalidate>
+<form method="post" enctype="multipart/form-data" class="stack" data-upload data-connectivity-url="{% url 'verification:connectivity' %}" novalidate>
   {% csrf_token %}
+  {% for error in form.non_field_errors %}
+  <div class="notice notice-bad" role="alert">{% icon 'alert' %}<div>{{ error }}</div></div>
+  {% endfor %}
+  <div class="notice notice-bad offline-notice" data-offline role="alert" hidden>
+    {% icon 'alert' %}
+    <div class="offline-notice-body">
+      <strong>You're offline.</strong>
+      <span data-offline-text>Label text is read by an online OCR service (OCR.space), so the check can't start until this computer is back online.</span>
+    </div>
+    <button type="button" class="btn btn-sm" data-offline-retry>Check again</button>
+  </div>
   <div class="panel">
     <div class="panel-body">
       <div class="dropzones">

@@ -56,7 +56,7 @@ class Command(BaseCommand):
         from workorders.services import current_config
         config = current_config()  # the Label fields rules from the database
         out = Path(tempfile.mkdtemp(prefix="labelcheck_samples_"))
-        self.stdout.write(f"OCR: {'OCR.space' if ocr else 'not configured (outlined text will not be read)'}")
+        self.stdout.write(f"OCR: {'OCR.space' if ocr else 'not configured (label text will not be read, no scores)'}")
         self.stdout.write(f"{'Work order':13} {'Folder':12} {'Type':7} {'Score':>7} {'M':>4} {'W':>4} {'Mi':>4} {'A':>4}  Notes")
         for wo_number, folder, wo_pdf, art_pdf in pairs:
             dirs = OutputDirs(out / wo_number / "p", out / wo_number / "c", out / wo_number / "o")
@@ -67,7 +67,7 @@ class Command(BaseCommand):
                 continue
             s = o.summary
             note = "; ".join(w[:70] for w in o.warnings[:2])
-            unread = any(r.text_source in ("none", "partial") for r in o.artwork.regions)
+            unread = any(r.text_source == "none" for r in o.artwork.regions)
             score = "OCR?" if unread else f"{s['score']}%"
             style = self.style.WARNING if unread else (
                 self.style.SUCCESS if s["score"] >= 100 else (self.style.WARNING if s["score"] >= 80 else self.style.ERROR))

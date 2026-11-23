@@ -2,6 +2,7 @@ from collections import OrderedDict
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
@@ -10,6 +11,7 @@ from django.views.generic import FormView
 from audit.services import Category, log
 from core.mixins import VerifierRequiredMixin
 
+from .connectivity import OFFLINE_MESSAGE, ocr_offline
 from .forms import NewVerificationForm, ReviewForm
 from .models import MatchResult, ReviewAction, VerificationJob
 from .services import create_job, rerun_job
@@ -22,8 +24,22 @@ class NewVerificationView(VerifierRequiredMixin, FormView):
     form_class = NewVerificationForm
 
     def form_valid(self, form):
+        # Label text is read online: refuse before storing anything when the OCR service is unreachable.
+        if ocr_offline():
+            log(Category.OCR, "ocr.offline", message="Verification refused: OCR service not reachable")
+            form.add_error(None, OFFLINE_MESSAGE)
+            return self.form_invalid(form)
         job = create_job(self.request.user, form.cleaned_data["work_order"], form.cleaned_data["artwork"])
         return redirect("verification:progress", pk=job.pk)
+
+
+class ConnectivityView(VerifierRequiredMixin, View):
+    """Asked by the upload page before it sends the PDFs."""
+
+    def get(self, request):
+        offline = ocr_offline()
+        return JsonResponse({"online": not offline, "message": OFFLINE_MESSAGE if offline else ""},
+                            headers={"Cache-Control": "no-store"})
 
 
 # Steps of a check, with the progress % at which each one starts (see engine.pipeline / services).
@@ -31,7 +47,7 @@ PROGRESS_STAGES = [
     (0, "Upload the work order and artwork"),
     (5, "Read the artwork and find the labels"),
     (12, "Read the work order"),
-    (20, "Read the text on each label (OCR for outlined text)"),
+    (20, "Read the text on each label with OCR"),
     (82, "Compare every label with the work order"),
     (92, "Save the results"),
 ]
@@ -182,6 +198,10 @@ class JobResultView(LoginRequiredMixin, View):
 class JobRerunView(VerifierRequiredMixin, View):
     def post(self, request, pk):
         job = get_object_or_404(VerificationJob, pk=pk)
+        if ocr_offline():
+            log(Category.OCR, "ocr.offline", obj=job, message="Re-run refused: OCR service not reachable")
+            messages.error(request, OFFLINE_MESSAGE)
+            return redirect(job.get_absolute_url())
         new = rerun_job(request.user, job)
         messages.info(request, f"Re-running as {new.reference} (version {new.version}).")
         return redirect("verification:progress", pk=new.pk)

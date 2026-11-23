@@ -25,10 +25,6 @@ from .wo_parser import parse_work_order
 
 logger = logging.getLogger(__name__)
 
-MIN_TEXT_LAYER_CHARS = 5    # below this a region is treated as outlined text -> OCR
-OUTLINED_ROWS_FOR_OCR = 1   # any row of vector glyphs (outlined text or a logo) -> OCR, so no label text is skipped
-
-
 @dataclass
 class OutputDirs:
     previews: Path
@@ -122,37 +118,30 @@ def run_verification(wo_pdf, artwork_pdf, dirs: OutputDirs, ocr: OcrSpaceClient 
         preview = imaging.render_page(page, preview_dpi)
         preview_path = imaging.save_png(preview, dirs.previews / "artwork_page1.png")
 
-        # 3. crops + OCR where there is no text layer
+        # 3. crops + OCR. Label text comes only from OCR (the PDF text layer
+        #    is used for the header, side captions and finding labels only).
         ocr_calls: list[OcrCallRecord] = []
-        ocr_needed = 0
         total = max(len(artwork.regions), 1)
         for ri, region in enumerate(artwork.regions):
             base = 20 + 60 * ri / total
             report(base, f"Reading label {ri + 1} of {total}")
             crop, _ = imaging.render_clip(page, region.bbox, dpi=300, pad_mm=1.0)
             region.crop_path = imaging.save_png(crop, dirs.crops / f"region_{ri + 1:02d}.png")
-            chars = sum(len(l.text) for p in region.panels for l in p.lines)
-            if chars >= MIN_TEXT_LAYER_CHARS and region.outlined_rows < OUTLINED_ROWS_FOR_OCR:
-                continue
-            # Outlined text present. Fully outlined region: OCR replaces the
-            # (empty) text layer. Mixed region: keep the exact text-layer lines
-            # and add only OCR lines that sit where there is no live text.
-            ocr_needed += 1
-            merge = chars >= MIN_TEXT_LAYER_CHARS
+            for panel in region.panels:
+                panel.lines = []
+                panel.source = "ocr"
             if ocr is None:
-                region.text_source = "partial" if merge else "none"
-                if not merge:
-                    for panel in region.panels:
-                        panel.lines = []
+                region.text_source = "none"
                 continue
-            region.text_source = "mixed" if merge else "ocr"
-            report(base, f"Reading label {ri + 1} of {total} with OCR (outlined text)")
-            ocr_calls.extend(_ocr_region(page, region, ri, dirs, ocr, dpi, merge=merge))
+            report(base, f"Reading label {ri + 1} of {total} with OCR")
+            records = _ocr_region(page, region, ri, dirs, ocr, dpi)
+            ocr_calls.extend(records)
+            region.text_source = "ocr" if any(r.success for r in records) else "none"
 
-        if ocr_needed and ocr is None:
+        if ocr is None and artwork.regions:
             warnings.append(
-                f"{ocr_needed} label area(s) contain outlined text (no PDF text layer) and need OCR, "
-                "but no OCR.space API key is configured. That text could not be read."
+                f"{len(artwork.regions)} label(s) need OCR, but no OCR.space API key is configured. "
+                "Label text is read only by OCR, so it could not be read and no score is given."
             )
         failed = [c for c in ocr_calls if not c.success]
         if failed:
@@ -196,13 +185,6 @@ def _looks_like_symbols(text: str) -> bool:
 SYMBOL_TOKEN = re.compile(r"(?i)[AOXPFWI]|(30|40|50|60|70|95)(°?C)?|°C|\.{1,3}|•+")
 
 
-def _overlaps(a, b, min_ratio=0.3) -> bool:
-    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
-    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
-    small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])) or 1.0
-    return ix * iy / small >= min_ratio
-
-
 def _ocr_units(region) -> list[list]:
     """Which panels are read together in one OCR call.
 
@@ -234,8 +216,7 @@ def _union(boxes):
     return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
 
 
-def _ocr_region(page, region, ri: int, dirs: OutputDirs, ocr: OcrSpaceClient,
-                dpi: int, merge: bool = False) -> list[OcrCallRecord]:
+def _ocr_region(page, region, ri: int, dirs: OutputDirs, ocr: OcrSpaceClient, dpi: int) -> list[OcrCallRecord]:
     """OCR a label region (one call, or one per side for long strips) and give each line to its side."""
     per_panel: dict[int, list[TextLine]] = {id(p): [] for p in region.panels}
     positioned: dict[int, bool] = {id(p): True for p in region.panels}
@@ -247,44 +228,12 @@ def _ocr_region(page, region, ri: int, dirs: OutputDirs, ocr: OcrSpaceClient,
 
     added = 0
     for panel in region.panels:
-        lines = per_panel[id(panel)]
-        if merge:
-            live = [l for l in panel.lines if l.source == "text_layer"]
-            # OCR re-reads live text too; the text layer is exact, so OCR keeps only what it adds
-            live_text = re.sub(r"\s+", "", "".join(t.text for t in live))
-            extra = [l for l in lines if re.sub(r"\s+", "", l.text) not in live_text]
-            if positioned[id(panel)]:
-                extra = [l for l in extra if not any(_overlaps(l.bbox, t.bbox) for t in live)]
-            panel.lines = _merge_in_order(live, extra, positioned[id(panel)])
-            panel.source = "mixed"
-            added += len(extra)
-        else:
-            panel.lines = lines
-            panel.source = "ocr"
-            added += len(lines)
+        panel.lines = per_panel[id(panel)]
+        panel.source = "ocr"
+        added += len(panel.lines)
     if records:
         records[-1].line_count = added
     return records
-
-
-def _merge_in_order(live: list[TextLine], extra: list[TextLine], positioned: bool) -> list[TextLine]:
-    """Add OCR lines to a side's text-layer lines without breaking the text layer's reading order.
-
-    Horizontal text: sort everything top to bottom. Sideways text (lines taller
-    than wide): the text layer's own order is the reading order, so it is kept,
-    and OCR lines go before it when they sit left of / above it, else after it.
-    """
-    if not extra:
-        return live
-    if not positioned:
-        return live + extra
-    sideways = sum((l.bbox[3] - l.bbox[1]) > (l.bbox[2] - l.bbox[0]) for l in live) * 2 > len(live)
-    if not sideways:
-        return sorted(live + extra, key=lambda l: (round(l.bbox[1] / 3), l.bbox[0]))
-    x0 = min(l.bbox[0] for l in live)
-    y0 = min(l.bbox[1] for l in live)
-    before = [l for l in extra if (l.bbox[0] + l.bbox[2]) / 2 < x0 or (l.bbox[1] + l.bbox[3]) / 2 < y0]
-    return before + live + [l for l in extra if l not in before]
 
 
 def _ocr_unit(page, bbox, panels, ri, suffix, dirs, ocr, dpi, per_panel, positioned) -> OcrCallRecord:

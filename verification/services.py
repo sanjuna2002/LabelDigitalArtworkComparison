@@ -226,7 +226,7 @@ def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
     job.missing_count, job.additional_count, job.total_count = s["missing"], s["additional"], s["total"]
     job.used_ocr = bool(o.ocr_calls)
     # Unread label text must not look like a 0% artwork: no score until OCR can run.
-    job.ocr_pending = any(r.text_source in ("none", "partial") for r in art.regions) or any(not c.success for c in o.ocr_calls)
+    job.ocr_pending = any(r.text_source == "none" for r in art.regions) or any(not c.success for c in o.ocr_calls)
     if job.ocr_pending:
         job.score = None
     job.warnings = o.warnings

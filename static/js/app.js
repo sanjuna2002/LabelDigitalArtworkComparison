@@ -85,18 +85,53 @@
     });
   });
 
-  // New verification: upload with a live progress bar, then go to the step-by-step progress page.
+  // New verification: check the OCR service can be reached, then upload with a live progress
+  // bar and go to the step-by-step progress page.
   document.querySelectorAll("form[data-upload]").forEach(function (form) {
-    form.addEventListener("submit", function (e) {
-      if (!window.XMLHttpRequest || !window.FormData) return; // plain submit still works
-      e.preventDefault();
-      var btn = form.querySelector("button[type=submit]");
+    var btn = form.querySelector("button[type=submit]");
+    var btnHtml = btn ? btn.innerHTML : "";
+    var offlineBox = form.querySelector("[data-offline]");
+    var offlineText = form.querySelector("[data-offline-text]");
+    var retry = form.querySelector("[data-offline-retry]");
+    var checkUrl = form.dataset.connectivityUrl;
+    var defaultText = offlineText ? offlineText.textContent : "";
+    var sending = false;
+
+    var setOffline = function (off, message) {
+      if (offlineBox) offlineBox.hidden = !off;
+      if (offlineText) offlineText.textContent = (off && message) || defaultText;
+      if (btn && !sending) btn.disabled = off;
+    };
+    // The browser's own flag catches "no network at all"; the server then confirms it can reach
+    // OCR.space (Wi-Fi without internet still counts as online to the browser).
+    var checkOnline = function () {
+      if (navigator.onLine === false) return Promise.resolve({ online: false });
+      if (!checkUrl || !window.fetch) return Promise.resolve({ online: true });
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+      return fetch(checkUrl, { credentials: "same-origin", cache: "no-store",
+                               headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { return r.ok ? r.json() : { online: true }; }) // the server checks again on upload
+        .catch(function () { return { online: false, message: "The server can't be reached. Check the connection and try again." }; })
+        .then(function (res) { if (timer) clearTimeout(timer); return res; });
+    };
+    var recheck = function () { return checkOnline().then(function (res) { setOffline(!res.online, res.message); return res; }); };
+
+    window.addEventListener("offline", function () { setOffline(true); });
+    window.addEventListener("online", recheck);
+    if (navigator.onLine === false) setOffline(true);
+    if (retry) retry.addEventListener("click", function () {
+      retry.disabled = true; retry.textContent = "Checking…";
+      recheck().then(function () { retry.disabled = false; retry.textContent = "Check again"; });
+    });
+
+    var send = function () {
       var box = form.querySelector("[data-upload-progress]");
       var bar = form.querySelector("[data-upload-bar]");
       var pct = form.querySelector("[data-upload-pct]");
       var text = form.querySelector("[data-upload-text]");
       var meter = box && box.querySelector(".meter");
-      if (btn) { btn.disabled = true; btn.textContent = btn.dataset.busyText || "Uploading…"; }
+      if (btn) btn.textContent = btn.dataset.busyText || "Uploading…";
       if (box) box.hidden = false;
       var set = function (p) {
         if (bar) bar.style.transform = "scaleX(" + (p / 100) + ")";
@@ -122,10 +157,25 @@
         }
       });
       xhr.addEventListener("error", function () {
+        sending = false;
         if (text) text.textContent = "Upload failed. Check the connection and try again.";
-        if (btn) { btn.disabled = false; btn.textContent = "Run verification"; }
+        if (btn) { btn.disabled = false; btn.innerHTML = btnHtml; }
       });
       xhr.send(new FormData(form));
+    };
+
+    form.addEventListener("submit", function (e) {
+      if (!window.XMLHttpRequest || !window.FormData) return; // plain submit still works (server checks too)
+      e.preventDefault();
+      if (sending) return;
+      sending = true;
+      if (btn) { btn.disabled = true; btn.textContent = "Checking connection…"; }
+      checkOnline().then(function (res) {
+        if (res.online) { setOffline(false); send(); return; }
+        sending = false;
+        if (btn) btn.innerHTML = btnHtml;
+        setOffline(true, res.message);
+      });
     });
   });
 
