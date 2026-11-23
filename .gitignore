@@ -16,3 +16,8 @@ Double Side/
 # Local editor / tool settings
 .vscode/
 .claude/
+
+# Care icon training: separate PyTorch environment and generated data
+# (real icon crops come from customer samples)
+.venv-train/
+care_icons/data/

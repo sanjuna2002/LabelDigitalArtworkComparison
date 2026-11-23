@@ -160,6 +160,21 @@ class WebTests(TestCase):
         self.assertTrue({"document.uploaded", "job.created", "job.started", "job.completed", "result.viewed"} <= actions)
 
     @unittest.skipUnless(available(), "sample folders not present")
+    def test_result_page_shows_care_symbols(self):
+        from engine.care import classifier
+        from verification.models import CareIconResult
+        if not classifier.available():
+            self.skipTest("care icon model not present")
+        job = self._upload("SW02184898W")
+        self.assertTrue(job.care_summary.get("passed"), job.care_summary)
+        self.assertEqual(CareIconResult.objects.filter(job=job, status="MATCHED").count(), 15)
+        r = self.client.get(reverse("verification:result", args=[job.pk]))
+        self.assertContains(r, "Care symbols")
+        self.assertContains(r, "All 15 match")
+        self.assertContains(r, "US (ASTM)")
+        self.assertContains(r, 'alt="Label: Tumble dry, low heat (1 dot)"')
+
+    @unittest.skipUnless(available(), "sample folders not present")
     @mock.patch("engine.rules.OCR_IGNORE_SPACING", False)  # so the CA spacing is WRONG
     def test_results_have_extracted_tab_scores_and_no_label_type(self):
         job = self._upload("SW02184898W")

@@ -61,6 +61,8 @@ class VerificationOutcome:
     ocr_calls: list[OcrCallRecord]
     warnings: list[str]
     label_type: str  # SINGLE | DOUBLE
+    care: object = None          # engine.care.compare.CareResult, or None when skipped
+    care_skipped: str = ""       # why the care symbol check did not run
 
 
 class PairMismatchError(ValueError):
@@ -75,7 +77,7 @@ def _wo_matches(artwork_wo: str, wo_number: str) -> bool:
 
 def run_verification(wo_pdf, artwork_pdf, dirs: OutputDirs, ocr: OcrSpaceClient | None = None,
                      dpi: int = 400, enforce_pair: bool = True, progress=None,
-                     config: FieldConfig | None = None) -> VerificationOutcome:
+                     config: FieldConfig | None = None, care_check: bool = True) -> VerificationOutcome:
     """Run one check. `progress(percent, message)` is called as each step starts (optional).
 
     `config` says which work order fields are compared with the label
@@ -154,12 +156,28 @@ def run_verification(wo_pdf, artwork_pdf, dirs: OutputDirs, ocr: OcrSpaceClient 
                      progress=lambda i, n, key: report(84 + 6 * i / max(n, 1), f"Comparing text: label {i + 1} of {n} ({key})"))
     summary = summarize(rows)
 
+    # 5. care symbols: work order icons vs label icons (engine.care)
+    report(91, "Checking care symbols")
+    care, care_skipped = None, ""
+    if care_check:
+        try:
+            from .care.check import run_care_check
+            care = run_care_check(wo_pdf, artwork_pdf, dirs.crops / "care")
+            warnings += care.warnings
+        except Exception as exc:  # the text check still stands without it
+            logger.exception("Care symbol check failed")
+            care_skipped = f"Care symbols were not checked: {exc}"
+            warnings.append(care_skipped)
+    else:
+        care_skipped = "Care symbol check switched off."
+
     double = any(len(r.panels) > 1 for r in artwork.regions) or (
         not wo.sizes and len(artwork.regions) > 1)
     return VerificationOutcome(
         wo=wo, artwork=artwork, instances=instances, rows=rows, summary=summary,
         preview_path=preview_path, preview_size=(preview.shape[1], preview.shape[0]),
         ocr_calls=ocr_calls, warnings=warnings, label_type="DOUBLE" if double else "SINGLE",
+        care=care, care_skipped=care_skipped,
     )
 
 

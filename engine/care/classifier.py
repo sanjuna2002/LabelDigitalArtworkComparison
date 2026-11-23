@@ -1,0 +1,108 @@
+"""Name care icons with the trained model (ONNX, run by onnxruntime).
+
+    classify(icons)  fills icon.name / icon.confidence / icon.second
+
+Icons typed with a care font (artwork live text) are named from FONT_MAP
+when their character is known - exact, no model needed. Unknown characters
+and every picture go through the model.
+
+The model file is made by care_icons/train.py (separate environment with
+PyTorch) and saved in engine/care/model/.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from pathlib import Path
+
+import numpy as np
+
+from .names import OTHER
+from .preprocess import normalise
+
+MODEL_DIR = Path(__file__).parent / "model"
+UNSURE_BELOW = 0.80     # confidence under this -> "check visually"
+
+# Care font character -> icon name. Built from the sample artworks and checked
+# by eye against the work order icons (care_icons/README.md, "font map").
+FONT_MAP = {
+    "VSASTM:C": "wash_30C_dot1", "VSASTM:E": "bleach_nonchlorine", "VSASTM:I": "tumble_dot1",
+    "VSASTM:J": "iron_dot1", "VSASTM:N": "prof_dry_not",
+    "VSISO:C": "wash_30", "VSISO:E": "bleach_nonchlorine", "VSISO:I": "tumble_dot1",
+    "VSISO:J": "iron_dot1", "VSISO:N": "prof_dry_not",
+    "VSCHINESE:C": "wash_30", "VSCHINESE:E": "bleach_nonchlorine", "VSCHINESE:I": "tumble_dot1",
+    "VSCHINESE:J": "iron_dot1", "VSCHINESE:N": "prof_dry_not",
+}
+
+_lock = threading.Lock()
+_model = None
+
+
+class ModelMissing(RuntimeError):
+    pass
+
+
+def available() -> bool:
+    return (MODEL_DIR / "care_icons.onnx").exists()
+
+
+def _load():
+    global _model
+    with _lock:
+        if _model is None:
+            if not available():
+                raise ModelMissing("Care icon model not found: run care_icons/train.py")
+            import onnxruntime as ort
+            sess = ort.InferenceSession(str(MODEL_DIR / "care_icons.onnx"), providers=["CPUExecutionProvider"])
+            classes = json.loads((MODEL_DIR / "classes.json").read_text())
+            refs = np.load(MODEL_DIR / "references.npy")
+            _model = (sess, classes, refs)
+    return _model
+
+
+def predict(images: list[np.ndarray]):
+    """Raw model output for images: (probabilities [n, classes], fingerprints [n, 128], class names)."""
+    sess, classes, _ = _load()
+    if not images:
+        return np.zeros((0, len(classes))), np.zeros((0, 128)), classes
+    x = np.stack([normalise(im) for im in images])[:, None].astype(np.float32)
+    probs, embs = [], []
+    for i in range(0, len(x), 256):
+        logits, emb = sess.run(None, {"image": x[i:i + 256]})
+        e = np.exp(logits - logits.max(1, keepdims=True))
+        probs.append(e / e.sum(1, keepdims=True))
+        embs.append(emb)
+    return np.concatenate(probs), np.concatenate(embs), classes
+
+
+def fingerprint_match(embs: np.ndarray):
+    """Nearest reference fingerprint for each embedding: (names, similarity)."""
+    _, classes, refs = _load()
+    sim = embs @ refs.T
+    j = sim.argmax(1)
+    return [classes[k] for k in j], sim[np.arange(len(j)), j]
+
+
+def classify(icons) -> None:
+    """Name every icon in place. Sets .name, .confidence, .second, .source_kind."""
+    todo = []
+    for ic in icons:
+        known = FONT_MAP.get(ic.font_char) if ic.font_char else None
+        if known:
+            ic.name, ic.confidence, ic.second, ic.how = known, 1.0, "", "font"
+        else:
+            todo.append(ic)
+    if not todo:
+        return
+    probs, _, classes = predict([ic.image for ic in todo])
+    order = np.argsort(-probs, axis=1)
+    for ic, p, o in zip(todo, probs, order):
+        ic.name, ic.confidence = classes[o[0]], float(p[o[0]])
+        ic.second = f"{classes[o[1]]} {p[o[1]]:.2f}"
+        ic.how = "model"
+
+
+def is_icon(ic) -> bool:
+    """Named as a care icon (any confidence; low confidence -> "check visually")."""
+    return bool(ic.name) and ic.name != OTHER

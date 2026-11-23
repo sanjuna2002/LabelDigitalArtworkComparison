@@ -106,6 +106,32 @@ def _group_results(job):
     return groups
 
 
+SYSTEM_ORDER = {"ASTM": 0, "ISO": 1, "CHINA": 2}
+SYSTEM_NAMES = {"ASTM": "US (ASTM)", "ISO": "EU (ISO)", "CHINA": "China (GB)", "UNK": "Row"}
+
+
+def _care_context(job):
+    """Care symbol results grouped by label block, each block a grid of
+    system rows x positions."""
+    summary = job.care_summary or {}
+    rows = list(job.care_results.all())
+    blocks: "OrderedDict[str, dict]" = OrderedDict()
+    for r in rows:
+        b = blocks.setdefault(r.block, {"name": r.block, "systems": OrderedDict(), "issues": 0, "count": 0,
+                                        "problems": []})
+        b["systems"].setdefault(r.system, []).append(r)
+        b["count"] += 1
+        if r.status != "MATCHED":
+            b["issues"] += 1
+            b["problems"].append(r)
+    for b in blocks.values():
+        b["grid"] = [{"system": sys, "label": SYSTEM_NAMES.get(sys, sys), "cells": sorted(cells, key=lambda c: c.position)}
+                     for sys, cells in sorted(b["systems"].items(), key=lambda kv: SYSTEM_ORDER.get(kv[0], 9))]
+        b["cols"] = max((len(g["cells"]) for g in b["grid"]), default=0)
+    return {"summary": summary, "blocks": list(blocks.values()), "has_rows": bool(rows),
+            "issues": sum(b["issues"] for b in blocks.values())}
+
+
 MM = 72 / 25.4
 CROP_PAD = 1.0 * MM  # crops are rendered with a 1 mm margin (engine.pipeline)
 
@@ -191,6 +217,7 @@ class JobResultView(LoginRequiredMixin, View):
                 shared_regions=[r for r in regions if not r.size_key],
                 history=VerificationJob.objects.filter(wo_number=job.wo_number).exclude(pk=job.pk)[:10],
                 rules_used=_rules_used(job),
+                care=_care_context(job),
             )
         return render(request, "verification/result.html", ctx)
 

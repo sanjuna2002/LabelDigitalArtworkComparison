@@ -18,7 +18,7 @@ from engine.pipeline import OutputDirs, PairMismatchError, VerificationOutcome, 
 from workorders.models import Requirement, WorkOrder
 from workorders.services import current_config, record_seen
 
-from .models import MatchResult, VerificationJob
+from .models import CareIconResult, MatchResult, VerificationJob
 
 logger = logging.getLogger(__name__)
 
@@ -213,6 +213,19 @@ def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
                     order=r.order, **similarity_scores(r.expected, r.found, r.source))
         for r in o.rows
     ])
+
+    if o.care is not None:
+        CareIconResult.objects.bulk_create([
+            CareIconResult(job=job, block=r.block, system=r.system, position=r.position, expected=r.expected,
+                           found=r.found, status=r.status, confidence=r.confidence,
+                           how=getattr(r.found_icon, "how", "") if r.found_icon else "", note=r.note,
+                           expected_crop=media_rel(r.expected_crop) if r.expected_crop else "",
+                           found_crop=media_rel(r.found_crop) if r.found_crop else "", order=i)
+            for i, r in enumerate(o.care.rows)
+        ])
+        job.care_summary = o.care.summary()
+    else:
+        job.care_summary = {"skipped": o.care_skipped}
 
     s = o.summary
     job.wo_number = wo.wo_number

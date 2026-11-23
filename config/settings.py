@@ -19,7 +19,7 @@ env = environ.Env(
     OCR_SPACE_ENGINE=(int, 3),
     OCR_SPACE_TIMEOUT=(int, 60),
     OCR_SPACE_MIN_INTERVAL=(float, 1.0),
-    RENDER_DPI=(int, 400),
+    RENDER_DPI=(int, 300),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 

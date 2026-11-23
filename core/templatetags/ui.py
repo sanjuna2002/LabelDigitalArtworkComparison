@@ -102,3 +102,12 @@ def as_fraction(value):
         return f"{max(0.0, min(100.0, float(value))) / 100:.3f}"
     except (TypeError, ValueError):
         return "0"
+
+
+@register.filter
+def percent(value):
+    """0.973 -> '97%' (model confidence)."""
+    try:
+        return f"{round(float(value) * 100)}%"
+    except (TypeError, ValueError):
+        return ""

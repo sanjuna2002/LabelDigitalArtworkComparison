@@ -1,0 +1,60 @@
+# Care icon verification: method
+
+Checks that every care symbol in the **work order** appears on the **label artwork**, the same symbol in
+the same place. App code: `engine/care/`. Training and evaluation: this folder (separate environment
+with PyTorch; the app only needs `onnxruntime`).
+
+## Pipeline
+
+| Step | Work order | Label artwork |
+|---|---|---|
+| Find | each *Care Instruction Set* is a grid of small pictures: rows = symbol system (US ASTM / EU ISO / China GB), columns = wash, bleach, dry, iron, professional care. Sets can run over a page break. | **care-font text** (fonts `VSASTM`, `VSISO`, `VSCHINESE`): every letter is one icon, the font gives the system. **Drawn (outlined)**: page rendered at 600 dpi, ink split into shapes, shapes of icon size kept. |
+| Name | model | font letter → `FONT_MAP` (exact). Drawn: model; it also throws out letters and logos (`_other`) before shapes are grouped into rows. |
+| Group | rows of the grid | rows stacked (double-side labels) or side by side (heat-seal labels), one block per label/size |
+| Compare | position by position per system row; an edit-distance alignment keeps the row lined up when an icon is missing or extra → **MATCHED / WRONG / MISSING / ADDITIONAL**; label icon below 80 % confidence → "check visually" |
+
+## Vocabulary (`engine/care/names.py`)
+
+73 names: 31 wash, 3 bleach, 21 drying (tumble + natural), 6 iron, 11 professional care, plus
+`_other` (not an icon). A new name exists only when the printed content differs (numbers, dots, bars,
+letters, lines, cross-out); drawing style does not make a new symbol. 38 names are linked to the
+transcriptions of Kralicek et al. (ICDAR 2019), Table IV.
+
+## Data
+
+* **Training (step C, synthetic):** `render.py` draws every icon from parts (tub, triangle, square,
+  iron, circle + numbers, dots, bars, crosses) with a random style each time (line weight, tub taper and
+  waves, iron sole, cross overshoot, number font). `train.py` then varies each drawing (small rotation,
+  stretch and shear, thicker/thinner ink, down-sampling to real icon sizes, blur, grey ink and paper,
+  noise, JPEG) - 700 per icon, 3,000 for `_other`. 10 % is held back to pick the best epoch.
+* **Test (step B, real):** every icon cut from the sample work orders and artworks
+  (`dump_real.py`), never used for training. True names: `real_gt.py` (work order and care-font icons
+  by care set code / system / position, checked on contact sheets) and `data/real/drawn_labels.csv`
+  (drawn label icons, checked by eye).
+
+## Model
+
+MobileNetV3-small pre-trained on ImageNet, fine-tuned (AdamW, one-cycle LR, label smoothing 0.05).
+Input: one 64×64 icon prepared by `engine/care/preprocess.py` (contrast-stretched, cropped to the
+ink, centred), resized to 96×96 inside the model. Outputs: a score per name and a 128-number
+fingerprint (embedding). Reference fingerprints (`references.npy`, mean of 40 drawings per name) allow
+nearest-fingerprint naming, so a new symbol can be added from a few images without retraining the head.
+Exported to ONNX (`engine/care/model/care_icons.onnx`).
+
+Why this model: closed set of about 70 symbols on clean digital files - a small network is enough,
+runs in milliseconds on a laptop CPU, gives the same answer every time, and pre-training plus
+synthetic variation makes up for having only 14 sample pairs.
+
+## Run
+
+```powershell
+.venv-train\Scripts\python -m care_icons.dump_real      # step B: cut real icons
+.venv-train\Scripts\python -m care_icons.render         # contact sheet of all drawn icons
+.venv-train\Scripts\python -m care_icons.train --regen  # steps 3-4: data + training + ONNX export
+.venv-train\Scripts\python -m care_icons.evaluate       # step 5/8: accuracy on real icons, baselines
+.venv-train\Scripts\python -m care_icons.inject         # step 7: mistake-injection test
+```
+
+## Results
+
+See `RESULTS.md` (written after the last evaluation run).
