@@ -64,7 +64,7 @@ class OcrResult:
 class OcrSpaceClient:
     def __init__(self, api_key: str, endpoint: str = "https://api.ocr.space/parse/image",
                  engine: int = 3, language: str = "auto", timeout: int = 60, retries: int = 3,
-                 min_interval: float = 3.0, cache_dir=None):
+                 min_interval: float = 1.0, cache_dir=None):
         if not api_key:
             raise OcrError("OCR.space API key is not configured (OCR_SPACE_API_KEY in .env).")
         self.api_key = api_key

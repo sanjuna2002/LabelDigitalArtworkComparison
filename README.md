@@ -181,7 +181,7 @@ Other matching rules (OCR spacing, care-symbol fonts, size patterns) still live 
 ## Known limits
 
 - **OCR.space limits.** The free plan refuses bursts of calls (HTTP 429). Label Verifier sends one call per
-  label, waits `OCR_SPACE_MIN_INTERVAL` seconds (default 3) between calls, caches every result in
+  label, waits `OCR_SPACE_MIN_INTERVAL` seconds (default 1) between calls, caches every result in
   `storage/ocr_cache/` so a re-run never repeats a call, and stops after a refusal instead of hanging.
   Old 15-character keys run at reduced limits; get a new free key at https://ocr.space/ocrapi/freekey.
 - **OCR and spacing.** OCR cannot measure the narrow spaces in label fonts, so text read by OCR that differs
