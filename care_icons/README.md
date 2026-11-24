@@ -11,7 +11,7 @@ with PyTorch; the app only needs `onnxruntime`).
 | Find | each *Care Instruction Set* is a grid of small pictures: rows = symbol system (US ASTM / EU ISO / China GB), columns = wash, bleach, dry, iron, professional care. Sets can run over a page break. | **care-font text** (fonts `VSASTM`, `VSISO`, `VSCHINESE`): every letter is one icon, the font gives the system. **Drawn (outlined)**: page rendered at 600 dpi, ink split into shapes, shapes of icon size kept. |
 | Name | model | model, for every icon (one method for every result). Care-font letters are used only to find the icons and their system; `FONT_MAP` (letter → icon) is kept but switched off (`USE_FONT_MAP = False`). For drawings the model also throws out letters and logos (`_other`) before shapes are grouped into rows. |
 | Group | rows of the grid | rows stacked (double-side labels) or side by side (heat-seal labels), one block per label/size |
-| Compare | position by position per system row; an edit-distance alignment keeps the row lined up when an icon is missing or extra → **MATCHED / WRONG / MISSING / ADDITIONAL**; label icon below 80 % confidence → "check visually" |
+| Compare | position by position per system row, **icon to icon**: cosine similarity of the two icons' fingerprints ≥ threshold (verify.json, 0.653) = same icon. An edit-distance alignment (same icons cost 0) keeps the row lined up when an icon is missing or extra → **MATCHED / WRONG / MISSING / ADDITIONAL**; similarity within 0.05 of the threshold → "check visually". Names are display labels only. |
 
 ## Vocabulary (`engine/care/names.py`)
 

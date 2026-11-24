@@ -678,6 +678,10 @@ details.field-group:not([open]) > summary { border-bottom: 0; }
 .care-thumb { flex: none; display: grid; place-items: center; width: 52px; height: 40px; border-radius: 6px;
   background: #fff; border: 1px solid var(--line); }
 .care-thumb img { max-width: 40px; max-height: 30px; width: auto; height: auto; }
+.care-sim { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.care-tr-WRONG .care-sim { color: var(--bad); font-weight: 650; }
+.care-tile-sim { font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.care-tile.is-wrong .care-tile-sim { color: var(--bad-ink); }
 .care-unsure { display: inline-block; margin-top: 4px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 650;
   background: var(--warn-bg); color: var(--warn); }
 

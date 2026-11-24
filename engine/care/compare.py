@@ -7,8 +7,13 @@ repeated) is checked against the work order care set:
      otherwise in order (1st label row <-> 1st work order row)
   2. inside a row, icons are lined up by position; an alignment allows for
      a missing or an extra icon so the rest of the row still lines up
-  3. each position gets MATCHED / WRONG / MISSING / ADDITIONAL; a label icon
-     the model is not sure about gets the note "check visually"
+  3. each pair of icons is compared directly (verify.py): the cosine
+     similarity of their fingerprints decides MATCHED (same icon) or WRONG;
+     an icon with no partner is MISSING / ADDITIONAL; a similarity close to
+     the threshold gets the note "check visually"
+
+Names (the model's reading of each icon) are kept only as labels for the
+result page; they do not decide anything.
 """
 
 from __future__ import annotations
@@ -16,7 +21,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from . import names as N
-from .classifier import UNSURE_BELOW, is_icon
+from . import verify
+from .classifier import is_icon
 from .extract import Icon, IconBlock
 
 MATCHED, WRONG, MISSING, ADDITIONAL = "MATCHED", "WRONG", "MISSING", "ADDITIONAL"
@@ -36,6 +42,7 @@ class IconRow:
     found_icon: Icon | None = None
     expected_crop: str = ""   # saved picture paths (check.py)
     found_crop: str = ""
+    similarity: float | None = None   # icon-to-icon similarity (None when one side is missing)
 
     @property
     def expected_text(self): return N.text(self.expected) if self.expected else ""
@@ -82,7 +89,8 @@ def label_blocks(blocks: list[IconBlock]) -> list[IconBlock]:
 
 def _align(exp: list[Icon], got: list[Icon]):
     """Line up two rows. Same length: one to one. Otherwise edit-distance
-    alignment where a name match costs 0, a wrong icon 1, a gap 1."""
+    alignment where a pair of same icons (similarity >= threshold) costs 0,
+    a different icon 1, a gap 1."""
     if len(exp) == len(got):
         return list(zip(exp, got))
     n, m = len(exp), len(got)
@@ -93,11 +101,11 @@ def _align(exp: list[Icon], got: list[Icon]):
         D[0][j] = j
     for i in range(1, n + 1):
         for j in range(1, m + 1):
-            sub = 0 if exp[i - 1].name == got[j - 1].name else 1
+            sub = 0 if verify.same(exp[i - 1], got[j - 1]) else 1
             D[i][j] = min(D[i - 1][j - 1] + sub, D[i - 1][j] + 1, D[i][j - 1] + 1)
     pairs, i, j = [], n, m
     while i or j:
-        if i and j and D[i][j] == D[i - 1][j - 1] + (0 if exp[i - 1].name == got[j - 1].name else 1):
+        if i and j and D[i][j] == D[i - 1][j - 1] + (0 if verify.same(exp[i - 1], got[j - 1]) else 1):
             pairs.append((exp[i - 1], got[j - 1])); i, j = i - 1, j - 1
         elif i and D[i][j] == D[i - 1][j] + 1:
             pairs.append((exp[i - 1], None)); i -= 1
@@ -139,7 +147,7 @@ def _pair_rows(wo: IconBlock, lab: IconBlock):
 
 
 def _score(wo: IconBlock, lab: IconBlock) -> int:
-    return sum(1 for w, l in _pair_rows(wo, lab) if w and l for e, g in _align(w, l) if e and g and e.name == g.name)
+    return sum(1 for w, l in _pair_rows(wo, lab) if w and l for e, g in _align(w, l) if e and g and verify.same(e, g))
 
 
 def compare(wo_blocks: list[IconBlock], found_blocks: list[IconBlock]) -> CareResult:
@@ -168,15 +176,15 @@ def compare(wo_blocks: list[IconBlock], found_blocks: list[IconBlock]) -> CareRe
         for wrow, lrow in _pair_rows(wo, lab):
             system = wrow[0].system if wrow else _system(lrow)
             for k, (e, g) in enumerate(_align(wrow or [], lrow or []), 1):
+                sim = None
                 if e and g:
-                    status = MATCHED if e.name == g.name else WRONG
+                    sim = verify.similarity(e, g)
+                    status = MATCHED if sim >= verify.settings()["threshold"] else WRONG
                 elif e:
                     status = MISSING
                 else:
                     status = ADDITIONAL
-                note = ""
-                if g is not None and g.confidence < UNSURE_BELOW:
-                    note = "check visually"
+                note = "check visually" if sim is not None and verify.unsure(sim) else ""
                 res.rows.append(IconRow(lab.label, system, k, e.name if e else "", g.name if g else "", status,
-                                        g.confidence if g else 0.0, note, e, g))
+                                        g.confidence if g else 0.0, note, e, g, similarity=sim))
     return res

@@ -6,7 +6,53 @@ Measured 2026-11-23/24 on the 14 sample pairs in `Single Side/` and `Double Side
 characters, drawings) is named by the model; care-font letters are used only to find icons and
 their symbol system.
 
-## Model in the app: version 4
+## Current method: icon-to-icon comparison (2026-11-24)
+
+On the supervisor's advice the app no longer compares icon **names**. Each work order icon is
+compared **directly with the artwork icon in the same position**: the model turns both into a
+fingerprint (128 numbers) and their cosine similarity decides MATCHED (same icon) or WRONG. Names
+are kept only as labels on the result page.
+
+Model: the naming model v4 fine-tuned 6 epochs with a **batch-hard triplet loss** (metric learning,
+Siamese set-up): batches of 32 symbols x 8 differently drawn copies; the least similar copy of a
+symbol must be more similar than the most similar other symbol by a margin of 0.35. The classifier
+head is kept (weight 0.3) only to throw out letters and logos when drawn icons are searched.
+Files: `care_icons/train_siamese.py`, `engine/care/verify.py`, threshold in `engine/care/model/verify.json`.
+
+**Threshold** (chosen on synthetic validation pairs only, never on the real samples): similarity
+**0.653**, the value at which 0.5 % of hard different pairs (same category, e.g. wash 30 vs wash 40)
+would be called "same". Similarities within 0.05 of it get "check by eye".
+
+### Pair verification metrics
+
+| | Synthetic validation pairs (all 72 symbols) | Real ITL pairs (10 symbols) | Pixel comparison baseline (real) |
+|---|---|---|---|
+| Pairs | 20,000 same / 20,000 hard / 20,000 easy | 15,079 same / 2,374 hard / 69,812 easy | 9,300 sampled |
+| ROC AUC (all different pairs) | 0.998 | 1.000 | 0.962 |
+| ROC AUC (hard pairs) | 0.998 | 1.000 | 0.841 |
+| EER (hard pairs) | 0.84 % | 0 % | 11.7 % (all) |
+| True accept rate at threshold (same pairs called same) | 97.1 % | 100 % | 85.2 % |
+| False accept rate at threshold (different called same) | 0.5 % hard, 0.14 % easy | 0 % | 1.3 % |
+| F1 for finding a wrong icon | – | 1.000 | 0.977 |
+
+On the real pairs the least similar same pair scored 0.751 and the most similar different pair
+0.411, both clear of the threshold. Real-pair results are again perfect because the real set holds
+only 10 symbols with many repeated icons; **the synthetic result (97.1 % accepted at 0.5 % hard
+false accepts, EER 0.84 %) is the realistic figure**.
+
+### In the app (11 sample artworks, mistake test)
+
+| Measure | Icon-to-icon comparison | Name comparison (v4, before) |
+|---|---|---|
+| Sample artworks passing | 11 / 11 | 11 / 11 |
+| Mistakes caught (88) | **88 (100 %)**, all at the right position | 88 (100 %) |
+| False alarms on correct labels (28 blocks) | **0 %** | 0 % |
+| "Check by eye" notes | **0 %** | 1.2 % |
+| Time per artwork | 1.5 s | 1.4 s |
+
+The sections below describe the naming model the comparison model was built from.
+
+## Naming model: version 4
 
 | Version | What changed | Why | Adopted |
 |---|---|---|---|

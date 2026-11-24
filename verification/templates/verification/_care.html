@@ -9,8 +9,8 @@
       <span class="score-pill {% if sc.issues %}fail{% else %}pass{% endif %}" data-care-size="{{ sc.key }}"{% include "verification/_care_hidden.html" %}>{% if sc.issues %}{{ sc.issues }} issue{{ sc.issues|pluralize }}{% else %}All {{ sc.total }} match{% endif %}</span>
       {% endfor %}{% endif %}
     </div>
-    <p class="muted small care-lede">Each care icon in the work order compared with the artwork, position by position, on the label picked above.
-      Icons typed in a care font are read from the font letter; drawn icons are named by the care icon model.</p>
+    <p class="muted small care-lede">Each care icon in the work order is compared directly with the artwork icon in the same position, on the label picked above.
+      The care icon model measures how similar the two icons are: similar enough means the same icon (matched), otherwise wrong. The names are the model's reading, shown for reference.</p>
     {% if care.has_rows %}
     <div class="care-bar">
       {% for sc in care.scopes %}
@@ -49,7 +49,7 @@
     <div class="care-pane" data-care-pane="table">
       <div class="table-wrap">
         <table class="data care-table">
-          <thead><tr><th>Position</th><th>Work order</th><th>Artwork</th><th>Status</th></tr></thead>
+          <thead><tr><th>Position</th><th>Work order</th><th>Artwork</th><th class="num">Similarity</th><th>Status</th></tr></thead>
           <tbody>
           {% for c in g.rows %}
           <tr class="care-tr care-tr-{{ c.status }}">
@@ -71,12 +71,12 @@
                 <span class="care-thumb">{% if c.found_crop %}<img src="{% url 'media' c.found_crop %}" alt="" loading="lazy">{% endif %}</span>
                 <span>
                   <span class="cell-text">{{ c.found_text }}</span>
-                  <span class="side-tag">{% if c.how == "font" %}Read from the care font{% else %}Model {{ c.confidence|percent }} sure{% endif %}</span>
                   {% if c.note %}<span class="care-unsure">Check by eye</span>{% endif %}
                 </span>
               </div>
               {% else %}<span class="found-missing">-- Missing --</span>{% endif %}
             </td>
+            <td class="num care-sim">{% if c.similarity is not None %}{{ c.similarity|percent }}{% else %}<span class="muted">–</span>{% endif %}</td>
             <td><span class="chip chip-{{ c.status }}">{{ c.status }}</span></td>
           </tr>
           {% endfor %}
@@ -109,6 +109,7 @@
           <span class="care-tile{% if c.status != 'MATCHED' %} is-{{ c.status|lower }}{% endif %}{% if c.note %} is-unsure{% endif %}" title="{{ c.position }}. {{ c.found_text|default:'Missing' }}{% if c.status != 'MATCHED' %} ({{ c.status|lower }}){% endif %}">
             <span class="care-tile-img">{% if c.found_crop %}<img src="{% url 'media' c.found_crop %}" alt="{{ c.found_text }}" loading="lazy">{% else %}<span class="care-none">Missing</span>{% endif %}</span>
             <span class="care-tile-name">{{ c.found_short|default:"Missing" }}</span>
+            {% if c.similarity is not None %}<span class="care-tile-sim">{{ c.similarity|percent }} similar</span>{% endif %}
             {% if c.status != "MATCHED" %}<span class="care-flag">{{ c.status|status_text }}</span>{% endif %}
           </span>
           {% endfor %}

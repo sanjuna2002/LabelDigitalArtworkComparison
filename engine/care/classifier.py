@@ -98,16 +98,17 @@ def classify(icons) -> None:
     """
     todo = []
     for ic in icons:
-        known = FONT_MAP.get(ic.font_char) if (USE_FONT_MAP and ic.font_char) else None
+        known = None  # icons are always run through the model (fingerprints are needed for comparison)
         if known:
             ic.name, ic.confidence, ic.second, ic.how = known, 1.0, "", "font"
         else:
             todo.append(ic)
     if not todo:
         return
-    probs, _, classes = predict([ic.image for ic in todo])
+    probs, embs, classes = predict([ic.image for ic in todo])
     order = np.argsort(-probs, axis=1)
-    for ic, p, o in zip(todo, probs, order):
+    for ic, p, o, e in zip(todo, probs, order, embs):
+        ic.embedding = e
         ic.name, ic.confidence = classes[o[0]], float(p[o[0]])
         ic.second = f"{classes[o[1]]} {p[o[1]]:.2f}"
         ic.how = "model"

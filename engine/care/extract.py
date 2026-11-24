@@ -52,6 +52,7 @@ class Icon:
     confidence: float = 0.0
     second: str = ""             # runner-up name and score, e.g. "washing_normal_40 0.03"
     how: str = ""                # font | model
+    embedding: object = None     # fingerprint (128 numbers) used for icon-to-icon comparison
 
 
 @dataclass

@@ -16,9 +16,17 @@ from engine.care.preprocess import SIZE, normalise
 from .samples import available, pair
 
 
+def _fingerprint(name):
+    """Fake fingerprint for unit tests: the same symbol always gives the same
+    unit vector, different symbols give orthogonal ones (similarity 1 vs 0)."""
+    e = np.zeros(len(names.NAMES), np.float32)
+    e[names.NAMES.index(name)] = 1.0
+    return e
+
+
 def _icon(name, system="ISO", col=0, conf=1.0):
     return Icon(np.zeros((4, 4), np.uint8), system, 0, col, 0, (col * 10, 0, col * 10 + 8, 8),
-                name=name, confidence=conf)
+                name=name, confidence=conf, embedding=_fingerprint(name))
 
 
 def _block(*rows, systems=("ASTM", "ISO", "CHINA")):
@@ -95,11 +103,24 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(s[MATCHED], 5)
         self.assertEqual(s[MISSING], 10)
 
-    def test_unsure_icon_gets_note(self):
-        lab = _block(ISO, systems=("ISO",))
-        lab.rows[0][1].confidence = 0.6
-        res = compare([_block(ISO, systems=("ISO",))], [lab])
-        self.assertEqual([r.note for r in res.rows if r.note], ["check visually"])
+    def test_similarity_near_threshold_gets_note(self):
+        from engine.care import verify
+        t = verify.settings()["threshold"]
+        wo, lab = _block(ISO, systems=("ISO",)), _block(ISO, systems=("ISO",))
+        # artwork icon 2 tilted so its similarity to the work order icon is just above the threshold
+        e = wo.rows[0][1].embedding
+        other = np.roll(e, 1)
+        lab.rows[0][1].embedding = (t + 0.01) * e + np.sqrt(1 - (t + 0.01) ** 2) * other
+        res = compare([wo], [lab])
+        self.assertEqual([(r.position, r.status, r.note) for r in res.rows if r.note], [(2, MATCHED, "check visually")])
+
+    def test_decision_uses_icons_not_names(self):
+        # same name but different fingerprints (the icons differ) -> WRONG
+        wo, lab = _block(ISO, systems=("ISO",)), _block(ISO, systems=("ISO",))
+        lab.rows[0][0].embedding = _fingerprint("washing_normal_40")
+        res = compare([wo], [lab])
+        self.assertEqual([(r.position, r.status) for r in res.rows if r.status != MATCHED], [(1, WRONG)])
+        self.assertEqual(res.rows[0].similarity, 0.0)
 
     def test_no_label_icons_means_missing(self):
         res = compare([_block(ISO, systems=("ISO",))], [])

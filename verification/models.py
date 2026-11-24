@@ -143,6 +143,9 @@ class CareIconResult(models.Model):
     found = models.CharField(max_length=40, blank=True, help_text="Icon name on the label.")
     status = models.CharField(max_length=12, choices=MatchResult.Status.choices, db_index=True)
     confidence = models.FloatField(default=0, help_text="Model confidence for the label icon (1.0 = care font letter).")
+    similarity = models.FloatField(
+        null=True, blank=True,
+        help_text="Icon-to-icon similarity of the work order and artwork icons (cosine of fingerprints); decides MATCHED / WRONG.")
     how = models.CharField(max_length=8, blank=True, help_text="font: read from the care font letter; model: recognised by the model.")
     note = models.CharField(max_length=120, blank=True)
     expected_crop = models.CharField(max_length=255, blank=True)

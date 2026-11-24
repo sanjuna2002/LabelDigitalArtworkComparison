@@ -238,7 +238,7 @@ def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
             CareIconResult(job=job, block=r.block, size_key=placed.get(r.block, ("", None))[0],
                            block_bbox=placed.get(r.block, ("", None))[1],
                            system=r.system, position=r.position, expected=r.expected,
-                           found=r.found, status=r.status, confidence=r.confidence,
+                           found=r.found, status=r.status, confidence=r.confidence, similarity=r.similarity,
                            how=getattr(r.found_icon, "how", "") if r.found_icon else "", note=r.note,
                            expected_crop=media_rel(r.expected_crop) if r.expected_crop else "",
                            found_crop=media_rel(r.found_crop) if r.found_crop else "", order=i)
