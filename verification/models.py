@@ -183,7 +183,7 @@ class CareIconResult(models.Model):
 
     @property
     def system_text(self):
-        return {"ASTM": "US (ASTM)", "ISO": "EU (ISO)", "CHINA": "China (GB)"}.get(self.system, self.system)
+        return {"ASTM": "ASTM D5489", "ISO": "ISO 3758", "CHINA": "GB/T 8685"}.get(self.system, self.system)
 
 
 class ReviewAction(models.Model):

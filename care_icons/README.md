@@ -32,11 +32,14 @@ letters, lines, cross-out); drawing style does not make a new symbol.
 
 The drawings of the 38 GINETEX symbols were compared side by side with the table on the last page of
 GINETEX, *Textile Care Symbols* (https://www.ginetex.net/userfiles/files/Textile_care_symbols_en.pdf).
-33 matched. Five were drawn wrong in model v1/v2 and corrected for v3: hand wash (a hand reaching
+33 matched. Five were drawn wrong in model v1/v2 and corrected (v3, and v4 = the model in the app): hand wash (a hand reaching
 into the tub from above) and the four "in the shade" symbols (one diagonal line, not two). Also
 changed for v3: "do not bleach" drawn as an outline triangle only, the GINETEX iron shape (straight
 sloped front, separate handle bar) added as a style, and 110 °C ironing worded "without steam".
 GINETEX symbols are registered trademarks; the chart was used as a reference only.
+
+v4 (in the app) also keeps both "do not bleach" styles - outline (ISO) and blacked-in (ASTM D5489-96c,
+FTC 1997) - and adds a bold-print style for heat-seal labels. See RESULTS.md.
 
 ## Data
 

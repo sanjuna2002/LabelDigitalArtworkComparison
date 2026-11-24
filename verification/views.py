@@ -107,7 +107,7 @@ def _group_results(job):
 
 
 SYSTEM_ORDER = {"ASTM": 0, "ISO": 1, "CHINA": 2}
-SYSTEM_NAMES = {"ASTM": "US (ASTM)", "ISO": "EU (ISO)", "CHINA": "China (GB)", "UNK": "Row"}
+SYSTEM_NAMES = {"ASTM": "ASTM D5489", "ISO": "ISO 3758", "CHINA": "GB/T 8685", "UNK": "Row"}
 
 
 def _care_context(job, size_keys=()):

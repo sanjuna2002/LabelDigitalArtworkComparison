@@ -171,7 +171,8 @@ class WebTests(TestCase):
         r = self.client.get(reverse("verification:result", args=[job.pk]))
         self.assertContains(r, "Care symbols")
         self.assertContains(r, "All 15 match")
-        self.assertContains(r, "US (ASTM)")
+        self.assertContains(r, "ASTM D5489")
+        self.assertNotContains(r, "US (ASTM)")
         # comparison table: names on both sides, how each label icon was read
         self.assertContains(r, "Tumble drying possible, lower temperature 60 °C")
         self.assertContains(r, "sure")                   # every icon is named by the model

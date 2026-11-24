@@ -58,7 +58,8 @@ class Style:
         self.cross_over = ch([0.0, 0.06, 0.14, 0.22])   # cross overshoot beyond the shape
         self.circle_aspect = ch([1.0, 1.0, 1.15, 1.25, 1.4, 1.55])  # US do-not-dry-clean is an oval
         self.iron_thick_base = ch([False, False, True])  # Chinese style: heavy sole
-        self.tri_filled_cross = False                    # GINETEX: outline triangle (filled = old style, dropped in v3)
+        # do not bleach: outline triangle (ISO / GINETEX) or blacked-in triangle (ASTM D5489-96c, FTC 1997)
+        self.tri_filled_cross = ch([False, True])
         self.dot_r = u(7, 12)
         self.square_r = ch([0, 0, 6, 12])                # rounded square corners
         self.circle_in = u(0.62, 0.78)                   # tumble circle size / square
@@ -69,6 +70,12 @@ class Style:
         self.iron_ginetex = ch([True, False])            # v3: GINETEX body + handle bar (else the curved v2 iron)
         self.bar_gap = u(14, 22)
         self.dot_gap = u(2.4, 3.2)                       # dot spacing in dot radii
+        # v4: bold print as on heat-seal labels - thick strokes, big dots that almost touch
+        self.heavy = ch([False, False, False, True])
+        if self.heavy:
+            self.w = int(self.w * 1.5)
+            self.dot_r = self.dot_r * 1.3
+            self.dot_gap = u(2.05, 2.5)
 
 
 # ------------------------------------------------------------------ parts
