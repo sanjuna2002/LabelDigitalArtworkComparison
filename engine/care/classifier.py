@@ -2,9 +2,9 @@
 
     classify(icons)  fills icon.name / icon.confidence / icon.second
 
-Icons typed with a care font (artwork live text) are named from FONT_MAP
-when their character is known - exact, no model needed. Unknown characters
-and every picture go through the model.
+Every icon is named by the model from its picture, including icons typed
+with a care font (artwork live text). FONT_MAP (care font letter -> icon)
+is kept but switched off (USE_FONT_MAP), so every result comes from one method.
 
 The model file is made by care_icons/train.py (separate environment with
 PyTorch) and saved in engine/care/model/.
@@ -25,7 +25,9 @@ MODEL_DIR = Path(__file__).parent / "model"
 UNSURE_BELOW = 0.80     # confidence under this -> "check visually"
 
 # Care font character -> icon name. Built from the sample artworks and checked
-# by eye against the work order icons (care_icons/README.md, "font map").
+# by eye against the work order icons. Not used while USE_FONT_MAP is False:
+# the model names every icon (one method for every result).
+USE_FONT_MAP = False
 FONT_MAP = {
     "VSASTM:C": "washing_normal_30C_1dot", "VSASTM:E": "bleaching_onlySome", "VSASTM:I": "drying_tumble_lower_60",
     "VSASTM:J": "ironing_plate_110", "VSASTM:N": "professional_dry_not",
@@ -86,10 +88,17 @@ def fingerprint_match(embs: np.ndarray):
 
 
 def classify(icons) -> None:
-    """Name every icon in place. Sets .name, .confidence, .second, .source_kind."""
+    """Name every icon in place with the model. Sets .name, .confidence, .second, .how.
+
+    Every icon - work order picture, care-font character, drawing - is named
+    from its picture by the model, so all results come from one method
+    (user decision 2026-11-24). Care-font characters are still used to find
+    the icons and their symbol system (extract.py); with USE_FONT_MAP = True
+    their letters would name them instead (exact, but a second method).
+    """
     todo = []
     for ic in icons:
-        known = FONT_MAP.get(ic.font_char) if ic.font_char else None
+        known = FONT_MAP.get(ic.font_char) if (USE_FONT_MAP and ic.font_char) else None
         if known:
             ic.name, ic.confidence, ic.second, ic.how = known, 1.0, "", "font"
         else:

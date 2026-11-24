@@ -39,33 +39,39 @@ set is optimistic; **v1's 98.1 % is the clean first result** on it.
 
 ## 2. Finding mistakes on the label (mistake-injection test, v2)
 
+**Every icon is named by the model** (work order pictures, care-font characters and drawings alike;
+user decision 2026-11-24, for one consistent method). The care-font letters are still used to find
+the icons and their symbol system, not to name them.
+
 The sample artwork PDFs were edited and the full care check was run (88 mistakes, 8 per pair, plus
 the clean artworks):
 
-| Measure | Result |
-|---|---|
-| Mistakes caught | **86 / 88 (97.7 %)** |
-| Caught at the right position with the right status | 97.7 % (all caught ones) |
-| False alarms on correct labels | **0 / 28 blocks (0 %)**, 410 icon positions |
-| Precision | 100 % |
-| F1 | 0.989 |
-| "Check by eye" notes on correct labels | 10 % of positions |
-
-| Mistake type | n | Caught |
+| Measure | Model names every icon (final) | Font letters name typed icons (earlier) |
 |---|---|---|
-| Icon swapped for a look-alike (30 → 40, 1 dot → 2 dots, ...) | 31 | 93.5 % |
-| Icon deleted | 29 | 100 % |
+| Mistakes caught | **87 / 88 (98.9 %)** | 86 / 88 (97.7 %) |
+| Caught at the right position with the right status | 98.9 % (all caught ones) | 97.7 % |
+| False alarms on correct labels | **0 / 28 blocks (0 %)**, 410 icon positions | 0 % |
+| Precision | 100 % | 100 % |
+| F1 | **0.994** | 0.989 |
+| "Check by eye" notes on correct labels | 14.9 % of positions | 10 % |
+
+| Mistake type (final run) | n | Caught |
+|---|---|---|
+| Icon swapped for a look-alike (30 → 40, 1 dot → 2 dots, ...) | 30 | 96.7 % |
+| Icon deleted | 30 | 100 % |
 | Extra icon added | 6 | 100 % |
 | Two icons swapped | 22 | 100 % |
 
-Both misses: "washing_normal_30" replaced by "washing_mild_30" (a thin bar under the tub), read as
-plain 30 °C. Care-font rows are re-drawn as pictures when edited (removing one font letter makes the
+The miss: "washing_normal_30" replaced by "washing_mild_30" (a thin bar under the tub), read as plain
+30 °C. The two runs draw their random mistakes slightly differently, so small differences between
+them are not significant. Naming typed icons with the model costs more "check by eye" notes (the
+model is less sure of some care-font drawings than the font letter is) but no false alarms. Care-font rows are re-drawn as pictures when edited (removing one font letter makes the
 PDF re-flow the line), so those cases test the model path.
 
 ## 3. Speed
 
-Care check per artwork (work order + label, 600 dpi, CPU): **1.4 s on average** (0.4–2.6 s),
-0.56 s per label block.
+Care check per artwork (work order + label, 600 dpi, CPU), model naming every icon:
+**2.0 s on average** (0.6–3.8 s); all 11 sample artworks pass.
 
 ## Comparison with published work
 

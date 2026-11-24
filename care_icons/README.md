@@ -9,7 +9,7 @@ with PyTorch; the app only needs `onnxruntime`).
 | Step | Work order | Label artwork |
 |---|---|---|
 | Find | each *Care Instruction Set* is a grid of small pictures: rows = symbol system (US ASTM / EU ISO / China GB), columns = wash, bleach, dry, iron, professional care. Sets can run over a page break. | **care-font text** (fonts `VSASTM`, `VSISO`, `VSCHINESE`): every letter is one icon, the font gives the system. **Drawn (outlined)**: page rendered at 600 dpi, ink split into shapes, shapes of icon size kept. |
-| Name | model | font letter → `FONT_MAP` (exact). Drawn: model; it also throws out letters and logos (`_other`) before shapes are grouped into rows. |
+| Name | model | model, for every icon (one method for every result). Care-font letters are used only to find the icons and their system; `FONT_MAP` (letter → icon) is kept but switched off (`USE_FONT_MAP = False`). For drawings the model also throws out letters and logos (`_other`) before shapes are grouped into rows. |
 | Group | rows of the grid | rows stacked (double-side labels) or side by side (heat-seal labels), one block per label/size |
 | Compare | position by position per system row; an edit-distance alignment keeps the row lined up when an icon is missing or extra → **MATCHED / WRONG / MISSING / ADDITIONAL**; label icon below 80 % confidence → "check visually" |
 

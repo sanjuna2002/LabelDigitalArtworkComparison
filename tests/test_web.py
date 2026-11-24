@@ -174,7 +174,8 @@ class WebTests(TestCase):
         self.assertContains(r, "US (ASTM)")
         # comparison table: names on both sides, how each label icon was read
         self.assertContains(r, "Tumble drying possible, lower temperature 60 °C")
-        self.assertContains(r, "Read from the care font")
+        self.assertContains(r, "sure")                   # every icon is named by the model
+        self.assertNotContains(r, "Read from the care font")
         # side-by-side view: both documents with short names under each icon
         self.assertContains(r, "Side by side")
         self.assertContains(r, '<span class="care-tile-name">Tumble low</span>')
