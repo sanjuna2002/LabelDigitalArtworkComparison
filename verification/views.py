@@ -143,7 +143,9 @@ def _care_context(job, size_keys=()):
         names = [n for n in blocks if block_size[n] in (key, "")]
         scopes.append(scope(key, key, names, False))
     per_size_issues = {sc["key"]: sc["issues"] for sc in scopes[1:]}
+    from engine.care.verify import settings as verify_settings
     return {"summary": summary, "scopes": scopes, "has_rows": bool(rows), "issues": scopes[0]["issues"],
+            "threshold": verify_settings()["threshold"],
             "blocks": len(blocks), "per_size_issues": per_size_issues}
 
 

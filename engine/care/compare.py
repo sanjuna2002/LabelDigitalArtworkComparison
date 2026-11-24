@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from . import names as N
-from . import verify
+from . import picture, verify
 from .classifier import is_icon
 from .extract import Icon, IconBlock
 
@@ -43,6 +43,8 @@ class IconRow:
     expected_crop: str = ""   # saved picture paths (check.py)
     found_crop: str = ""
     similarity: float | None = None   # icon-to-icon similarity (None when one side is missing)
+    pixel_correlation: float | None = None   # reference only (picture.py), not used to decide
+    ssim: float | None = None                # reference only (picture.py), not used to decide
 
     @property
     def expected_text(self): return N.text(self.expected) if self.expected else ""
@@ -185,6 +187,10 @@ def compare(wo_blocks: list[IconBlock], found_blocks: list[IconBlock]) -> CareRe
                 else:
                     status = ADDITIONAL
                 note = "check visually" if sim is not None and verify.unsure(sim) else ""
+                pc = ss = None
+                if e is not None and g is not None:
+                    pc, ss = picture.pixel_correlation(e.image, g.image), picture.ssim(e.image, g.image)
                 res.rows.append(IconRow(lab.label, system, k, e.name if e else "", g.name if g else "", status,
-                                        g.confidence if g else 0.0, note, e, g, similarity=sim))
+                                        g.confidence if g else 0.0, note, e, g, similarity=sim,
+                                        pixel_correlation=pc, ssim=ss))
     return res

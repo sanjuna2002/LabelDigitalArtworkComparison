@@ -179,7 +179,15 @@ class WebTests(TestCase):
         self.assertNotContains(r, "Read from the care font")
         # one view only: the comparison table (the side-by-side view was removed)
         self.assertNotContains(r, "Side by side")
-        self.assertContains(r, "Similarity")
+        self.assertContains(r, "Model similarity")
+        self.assertContains(r, "SSIM")
+        self.assertContains(r, "Pixel corr.")
+        self.assertContains(r, "What do these numbers mean?")
+        self.assertContains(r, 'id="care-metrics-sheet"')
+        from verification.models import CareIconResult as C
+        row = C.objects.filter(job=job).first()
+        self.assertIsNotNone(row.ssim)
+        self.assertIsNotNone(row.pixel_correlation)
         # the care card follows the size chips; this block is on a side shared by every size
         self.assertContains(r, 'data-care-size="__all"')
         self.assertContains(r, 'data-care-size="XS/XP/ECH/165/84A"')

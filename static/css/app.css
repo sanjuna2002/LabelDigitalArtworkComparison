@@ -643,6 +643,9 @@ details.field-group:not([open]) > summary { border-bottom: 0; }
 /* ---------- care symbols: work order vs artwork comparison table ---------- */
 .care-panel { margin-top: 16px; }
 .care-lede { max-width: 72ch; }
+.care-lede-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.care-lede-row .btn { flex: none; }
+.care-help-list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
 .care-empty { padding: 16px 20px; }
 .care-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
@@ -669,6 +672,7 @@ details.field-group:not([open]) > summary { border-bottom: 0; }
 .care-thumb img { max-width: 40px; max-height: 30px; width: auto; height: auto; }
 .care-sim { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .care-tr-WRONG .care-sim { color: var(--bad); font-weight: 650; }
+.care-ref { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-3); }
 .care-unsure { display: inline-block; margin-top: 4px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 650;
   background: var(--warn-bg); color: var(--warn); }
 

@@ -239,6 +239,7 @@ def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
                            block_bbox=placed.get(r.block, ("", None))[1],
                            system=r.system, position=r.position, expected=r.expected,
                            found=r.found, status=r.status, confidence=r.confidence, similarity=r.similarity,
+                           pixel_correlation=r.pixel_correlation, ssim=r.ssim,
                            how=getattr(r.found_icon, "how", "") if r.found_icon else "", note=r.note,
                            expected_crop=media_rel(r.expected_crop) if r.expected_crop else "",
                            found_crop=media_rel(r.found_crop) if r.found_crop else "", order=i)

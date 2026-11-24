@@ -131,32 +131,8 @@ def ci_block(pos_groups, neg_groups, t, rng):
 
 
 # ---------------------------------------------------------- picture measures
-
-def _shifts(a):
-    for dy in (-2, 0, 2):
-        for dx in (-2, 0, 2):
-            yield np.roll(np.roll(a, dy, 0), dx, 1)
-
-
-def pixel_sim(a, b):
-    bb = b - b.mean(); bb /= np.linalg.norm(bb) + 1e-6
-    best = -1.0
-    for s in _shifts(a):
-        s = s - s.mean(); s /= np.linalg.norm(s) + 1e-6
-        best = max(best, float((s * bb).sum()))
-    return best
-
-
-def ssim(a, b):
-    c1, c2 = 0.01 ** 2, 0.03 ** 2
-    g = lambda x: cv2.GaussianBlur(x, (7, 7), 1.5)
-    best = -1.0
-    mb = g(b); sbb = g(b * b) - mb * mb
-    for s in _shifts(a):
-        ma = g(s); saa = g(s * s) - ma * ma; sab = g(s * b) - ma * mb
-        m = ((2 * ma * mb + c1) * (2 * sab + c2)) / ((ma * ma + mb * mb + c1) * (saa + sbb + c2))
-        best = max(best, float(m.mean()))
-    return best
+# same functions as the app (engine/care/picture.py)
+from engine.care.picture import pixel_correlation_norm as pixel_sim, ssim_norm as ssim  # noqa: E402
 
 
 # ---------------------------------------------------------------- embeddings

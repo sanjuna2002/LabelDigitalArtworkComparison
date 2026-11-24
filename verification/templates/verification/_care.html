@@ -9,8 +9,11 @@
       <span class="score-pill {% if sc.issues %}fail{% else %}pass{% endif %}" data-care-size="{{ sc.key }}"{% include "verification/_care_hidden.html" %}>{% if sc.issues %}{{ sc.issues }} issue{{ sc.issues|pluralize }}{% else %}All {{ sc.total }} match{% endif %}</span>
       {% endfor %}{% endif %}
     </div>
-    <p class="muted small care-lede">Each care icon in the work order is compared directly with the artwork icon in the same position, on the label picked above.
-      The care icon model measures how similar the two icons are: similar enough means the same icon (matched), otherwise wrong. The names are the model's reading, shown for reference.</p>
+    <div class="care-lede-row">
+      <p class="muted small care-lede">Each care icon in the work order is compared directly with the artwork icon in the same position, on the label picked above.
+        <strong>Model similarity</strong> decides the status: {{ care.threshold|percent }} or more means the same icon. SSIM and pixel correlation are shown for reference only.</p>
+      <button class="btn btn-sm btn-quiet" type="button" popovertarget="care-metrics-sheet">{% icon 'info' 15 %}What do these numbers mean?</button>
+    </div>
     {% if care.has_rows %}
     <div class="care-bar">
       {% for sc in care.scopes %}
@@ -45,7 +48,11 @@
     <div class="care-pane">
       <div class="table-wrap">
         <table class="data care-table">
-          <thead><tr><th>Position</th><th>Work order</th><th>Artwork</th><th class="num">Similarity</th><th>Status</th></tr></thead>
+          <thead><tr><th>Position</th><th>Work order</th><th>Artwork</th>
+            <th class="num" title="The model's comparison of the two icons. Decides the status: {{ care.threshold|percent }} or more = same icon.">Model similarity</th>
+            <th class="num" title="Structural similarity of the two pictures (reference only)">SSIM</th>
+            <th class="num" title="Pixel correlation of the two pictures (reference only)">Pixel corr.</th>
+            <th>Status</th></tr></thead>
           <tbody>
           {% for c in g.rows %}
           <tr class="care-tr care-tr-{{ c.status }}">
@@ -73,6 +80,8 @@
               {% else %}<span class="found-missing">-- Missing --</span>{% endif %}
             </td>
             <td class="num care-sim">{% if c.similarity is not None %}{{ c.similarity|percent }}{% else %}<span class="muted">–</span>{% endif %}</td>
+            <td class="num care-ref">{% if c.ssim is not None %}{{ c.ssim|percent }}{% else %}<span class="muted">–</span>{% endif %}</td>
+            <td class="num care-ref">{% if c.pixel_correlation is not None %}{{ c.pixel_correlation|percent }}{% else %}<span class="muted">–</span>{% endif %}</td>
             <td><span class="chip chip-{{ c.status }}">{{ c.status }}</span></td>
           </tr>
           {% endfor %}
@@ -88,4 +97,52 @@
   {% endfor %}
   {% endif %}
 </section>
+
+<div class="sheet" id="care-metrics-sheet" popover aria-labelledby="care-metrics-title">
+  <div class="sheet-head">
+    <h2 id="care-metrics-title">How care icons are compared</h2>
+    <button class="btn btn-quiet btn-icon" type="button" popovertarget="care-metrics-sheet" popovertargetaction="hide" aria-label="Close">{% icon 'x' 16 %}</button>
+  </div>
+  <div class="sheet-body stack small">
+    <p>For every position, the care icon from the work order is compared with the icon printed in the same place on the artwork.
+      Three measures are shown. For all three, <strong>100%</strong> means the two pictures are the same.</p>
+
+    <div>
+      <p><strong>Model similarity</strong> <span class="chip chip-sm chip-MATCHED">decides the status</span></p>
+      <p>A trained care icon model reads both icons and says how alike their care meaning is. It ignores drawing style
+        (thicker lines, a different font for the number, a slightly different tub or iron) and pays attention to what changes
+        the instruction: the temperature number, dots, bars and crosses.</p>
+      <ul class="care-help-list">
+        <li><strong>{{ care.threshold|percent }} or more</strong>: the same icon → <span class="chip chip-sm chip-MATCHED">MATCHED</span></li>
+        <li><strong>below {{ care.threshold|percent }}</strong>: a different icon → <span class="chip chip-sm chip-WRONG">WRONG</span></li>
+        <li><strong>within 5 points of {{ care.threshold|percent }}</strong>: the model is close to its limit, so the row also says <em>Check by eye</em>.</li>
+      </ul>
+    </div>
+
+    <div>
+      <p><strong>SSIM</strong> (structural similarity) <span class="chip chip-sm chip-neutral">reference only</span></p>
+      <p>A standard picture measure: how alike the shapes, edges and contrast of the two pictures are.
+        It does not know what the icon means, so the same icon drawn in a different style can score low
+        (on the sample labels, correct icons scored as low as about 40%), and two different icons that differ by one dot can score high.</p>
+    </div>
+
+    <div>
+      <p><strong>Pixel correlation</strong> <span class="chip chip-sm chip-neutral">reference only</span></p>
+      <p>How well the dark ink of the two pictures lines up, pixel by pixel, after they are scaled to the same size
+        (small shifts are allowed). Simple and easy to understand, but with the same weakness as SSIM.</p>
+    </div>
+
+    <div>
+      <p><strong>Other statuses</strong></p>
+      <ul class="care-help-list">
+        <li><span class="chip chip-sm chip-MISSING">MISSING</span> the work order has an icon here, the artwork has none (no measures are shown).</li>
+        <li><span class="chip chip-sm chip-ADDITIONAL">ADDITIONAL</span> the artwork has an icon that the work order does not ask for.</li>
+      </ul>
+    </div>
+
+    <p class="muted">Why the model decides: in testing on look-alike care icons the model told the same and different icons apart in
+      99.8% of cases (ROC AUC), against about 66–70% for SSIM and pixel correlation, and it caught all planted mistakes on the sample labels
+      without false alarms. The icon names shown in the table are the model's reading of each icon, for reference.</p>
+  </div>
+</div>
 {% endwith %}

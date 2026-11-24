@@ -146,6 +146,10 @@ class CareIconResult(models.Model):
     similarity = models.FloatField(
         null=True, blank=True,
         help_text="Icon-to-icon similarity of the work order and artwork icons (cosine of fingerprints); decides MATCHED / WRONG.")
+    pixel_correlation = models.FloatField(
+        null=True, blank=True, help_text="Pixel correlation of the two icon pictures (reference only, not used to decide).")
+    ssim = models.FloatField(
+        null=True, blank=True, help_text="Structural similarity (SSIM) of the two icon pictures (reference only, not used to decide).")
     how = models.CharField(max_length=8, blank=True, help_text="font: read from the care font letter; model: recognised by the model.")
     note = models.CharField(max_length=120, blank=True)
     expected_crop = models.CharField(max_length=255, blank=True)
