@@ -50,7 +50,7 @@ class Icon:
     font_char: str = ""          # artwork live text, e.g. "VSISO:C"
     name: str = ""               # filled by the classifier
     confidence: float = 0.0
-    second: str = ""             # runner-up name and score, e.g. "wash_40 0.03"
+    second: str = ""             # runner-up name and score, e.g. "washing_normal_40 0.03"
     how: str = ""                # font | model
 
 

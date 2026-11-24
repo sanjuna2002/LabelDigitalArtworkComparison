@@ -21,13 +21,14 @@ import numpy as np
 
 from engine.care import classifier
 from engine.care.extract import artwork_drawn_icons
-from engine.care.names import NAMES
+from engine.care.names import NAMES, canon
 from care_icons.dump_real import sheet
 
 ROOT = Path(__file__).parent / "data" / "real"
 OUT = ROOT / "art_drawn"
 
 # tile corrections after looking at the sheets: {file name: true name}
+# (written with the codes in use on 2026-11-23; canon() maps them to the current GINETEX codes)
 CORRECTIONS: dict[str, str] = {
     # checked by eye on the sheets 2026-11-23: 52 letter O/o taken for an empty circle (prof_any);
     # 5 US-style oval do-not-dry-clean icons taken for non-icons
@@ -130,9 +131,9 @@ def write():
         by_guess.setdefault(r["guess"], []).append(r["file"])
     out = []
     for r in rows:
-        name = CORRECTIONS.get(r["file"], r["guess"])
+        name = canon(CORRECTIONS.get(r["file"], r["guess"]))
         assert name in NAMES, name
-        out.append({"file": r["file"], "name": name, "guess": r["guess"]})
+        out.append({"file": r["file"], "name": name, "guess": canon(r["guess"])})
     with open(ROOT / "drawn_labels.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["file", "name", "guess"])
         w.writeheader()

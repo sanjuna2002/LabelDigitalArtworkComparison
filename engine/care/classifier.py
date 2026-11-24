@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .names import OTHER
+from .names import OTHER, canon
 from .preprocess import normalise
 
 MODEL_DIR = Path(__file__).parent / "model"
@@ -27,12 +27,12 @@ UNSURE_BELOW = 0.80     # confidence under this -> "check visually"
 # Care font character -> icon name. Built from the sample artworks and checked
 # by eye against the work order icons (care_icons/README.md, "font map").
 FONT_MAP = {
-    "VSASTM:C": "wash_30C_dot1", "VSASTM:E": "bleach_nonchlorine", "VSASTM:I": "tumble_dot1",
-    "VSASTM:J": "iron_dot1", "VSASTM:N": "prof_dry_not",
-    "VSISO:C": "wash_30", "VSISO:E": "bleach_nonchlorine", "VSISO:I": "tumble_dot1",
-    "VSISO:J": "iron_dot1", "VSISO:N": "prof_dry_not",
-    "VSCHINESE:C": "wash_30", "VSCHINESE:E": "bleach_nonchlorine", "VSCHINESE:I": "tumble_dot1",
-    "VSCHINESE:J": "iron_dot1", "VSCHINESE:N": "prof_dry_not",
+    "VSASTM:C": "washing_normal_30C_1dot", "VSASTM:E": "bleaching_onlySome", "VSASTM:I": "drying_tumble_lower_60",
+    "VSASTM:J": "ironing_plate_110", "VSASTM:N": "professional_dry_not",
+    "VSISO:C": "washing_normal_30", "VSISO:E": "bleaching_onlySome", "VSISO:I": "drying_tumble_lower_60",
+    "VSISO:J": "ironing_plate_110", "VSISO:N": "professional_dry_not",
+    "VSCHINESE:C": "washing_normal_30", "VSCHINESE:E": "bleaching_onlySome", "VSCHINESE:I": "drying_tumble_lower_60",
+    "VSCHINESE:J": "ironing_plate_110", "VSCHINESE:N": "professional_dry_not",
 }
 
 _lock = threading.Lock()
@@ -55,7 +55,8 @@ def _load():
                 raise ModelMissing("Care icon model not found: run care_icons/train.py")
             import onnxruntime as ort
             sess = ort.InferenceSession(str(MODEL_DIR / "care_icons.onnx"), providers=["CPUExecutionProvider"])
-            classes = json.loads((MODEL_DIR / "classes.json").read_text())
+            # model files saved before the GINETEX renaming list the old codes
+            classes = [canon(c) for c in json.loads((MODEL_DIR / "classes.json").read_text())]
             refs = np.load(MODEL_DIR / "references.npy")
             _model = (sess, classes, refs)
     return _model

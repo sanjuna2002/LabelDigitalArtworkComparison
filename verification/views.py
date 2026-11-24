@@ -110,26 +110,82 @@ SYSTEM_ORDER = {"ASTM": 0, "ISO": 1, "CHINA": 2}
 SYSTEM_NAMES = {"ASTM": "US (ASTM)", "ISO": "EU (ISO)", "CHINA": "China (GB)", "UNK": "Row"}
 
 
-def _care_context(job):
-    """Care symbol results grouped by label block, each block a grid of
-    system rows x positions."""
+def _care_context(job, size_keys=()):
+    """Care symbol results for the care card, one scope per size chip.
+
+    Each care block is stored with the label (size) it is printed on; a block
+    on a side shared by every size (or not placed) has size "". Scopes:
+      "__all"  every block; identical blocks shown once ("Blocks 1-7, same on 7 labels")
+      <size>   the blocks on that label plus the shared ones
+    Each scope carries its own counts, so the card's pill and chips follow the
+    selected size the same way the text results do."""
     summary = job.care_summary or {}
     rows = list(job.care_results.all())
-    blocks: "OrderedDict[str, dict]" = OrderedDict()
+    blocks: "OrderedDict[str, list]" = OrderedDict()
     for r in rows:
-        b = blocks.setdefault(r.block, {"name": r.block, "systems": OrderedDict(), "issues": 0, "count": 0,
-                                        "problems": []})
-        b["systems"].setdefault(r.system, []).append(r)
-        b["count"] += 1
-        if r.status != "MATCHED":
-            b["issues"] += 1
-            b["problems"].append(r)
-    for b in blocks.values():
-        b["grid"] = [{"system": sys, "label": SYSTEM_NAMES.get(sys, sys), "cells": sorted(cells, key=lambda c: c.position)}
-                     for sys, cells in sorted(b["systems"].items(), key=lambda kv: SYSTEM_ORDER.get(kv[0], 9))]
-        b["cols"] = max((len(g["cells"]) for g in b["grid"]), default=0)
-    return {"summary": summary, "blocks": list(blocks.values()), "has_rows": bool(rows),
-            "issues": sum(b["issues"] for b in blocks.values())}
+        blocks.setdefault(r.block, []).append(r)
+    block_size = {name: brows[0].size_key for name, brows in blocks.items()}
+
+    def scope(key, label, names, group_identical):
+        chosen = OrderedDict((n, blocks[n]) for n in names)
+        counts = {k: 0 for k in STATUS_ORDER}
+        unsure = 0
+        for brows in chosen.values():
+            for r in brows:
+                counts[r.status] += 1
+                unsure += bool(r.note)
+        issues = sum(v for k, v in counts.items() if k != "MATCHED")
+        return {"key": key, "label": label, "counts": counts, "total": sum(counts.values()), "issues": issues,
+                "unsure": unsure, "groups": _care_groups(chosen, block_size, group_identical)}
+
+    scopes = [scope("__all", "All labels", list(blocks), True)]
+    for key in size_keys:
+        names = [n for n in blocks if block_size[n] in (key, "")]
+        scopes.append(scope(key, key, names, False))
+    per_size_issues = {sc["key"]: sc["issues"] for sc in scopes[1:]}
+    return {"summary": summary, "scopes": scopes, "has_rows": bool(rows), "issues": scopes[0]["issues"],
+            "blocks": len(blocks), "per_size_issues": per_size_issues}
+
+
+def _care_groups(blocks, block_size, group_identical):
+    def signature(block_rows):
+        return tuple((r.system, r.position, r.expected, r.found, r.status) for r in block_rows)
+
+    groups: "OrderedDict[object, dict]" = OrderedDict()
+    for name, block_rows in blocks.items():
+        key = signature(block_rows) if group_identical else name
+        g = groups.setdefault(key, {"names": [], "rows": block_rows, "unsure": 0})
+        g["names"].append(name)
+        g["unsure"] += sum(1 for r in block_rows if r.note)
+    out = []
+    for g in groups.values():
+        block_rows = sorted(g["rows"], key=lambda r: (SYSTEM_ORDER.get(r.system, 9), r.position))
+        by_sys: "OrderedDict[str, list]" = OrderedDict()
+        for r in block_rows:
+            by_sys.setdefault(r.system, []).append(r)
+        grid = [{"system": sys_, "label": SYSTEM_NAMES.get(sys_, sys_), "cells": cells} for sys_, cells in by_sys.items()]
+        names = g["names"]
+        sizes = [block_size[n] for n in names]
+        shared = all(not sz for sz in sizes)
+        if len(names) == 1:
+            where = "shared by every size" if shared else sizes[0]
+        else:
+            where = f"same on {len(names)} labels"
+        out.append({
+            "title": names[0] if len(names) == 1 else _block_range(names), "where": where, "shared": shared,
+            "count": len(names), "rows": block_rows, "grid": grid,
+            "cols": max((len(x["cells"]) for x in grid), default=0),
+            "issues": sum(1 for r in block_rows if r.status != "MATCHED"), "positions": len(block_rows),
+            "unsure": g["unsure"],
+        })
+    return out
+
+
+def _block_range(names):
+    nums = [int(n.split()[-1]) for n in names if n.split()[-1].isdigit()]
+    if len(nums) == len(names) and nums == list(range(nums[0], nums[0] + len(nums))):
+        return f"Blocks {nums[0]}–{nums[-1]}"
+    return "Blocks " + ", ".join(n.split()[-1] for n in names)
 
 
 MM = 72 / 25.4
@@ -207,17 +263,23 @@ class JobResultView(LoginRequiredMixin, View):
             viewer = _viewer(groups, regions)
             for key, g in groups.items():
                 g["figures"] = viewer.get(key, [])
+            # care symbols follow the size chips: a label's chip counts its text and care issues
+            care = _care_context(job, list(groups.keys()) if len(groups) > 1 else [])
+            for key, g in groups.items():
+                g["care_issues"] = care["per_size_issues"].get(key, 0)
+                g["issues"] += g["care_issues"]
+            text_issues = sum(g["issues"] - g["care_issues"] for g in groups.values())
             ctx.update(
                 artwork=artwork,
                 regions=regions,
                 groups=groups,
-                total_issues=sum(g["issues"] for g in groups.values()),
+                total_issues=text_issues + care["issues"],
                 ocr_calls=artwork.ocr_calls.all(),
                 region_for_size={r.size_key: r for r in regions if r.size_key},
                 shared_regions=[r for r in regions if not r.size_key],
                 history=VerificationJob.objects.filter(wo_number=job.wo_number).exclude(pk=job.pk)[:10],
                 rules_used=_rules_used(job),
-                care=_care_context(job),
+                care=care,
             )
         return render(request, "verification/result.html", ctx)
 

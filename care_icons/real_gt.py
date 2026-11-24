@@ -9,15 +9,21 @@ import csv
 import re
 from pathlib import Path
 
-ISO_30 = ["wash_30", "bleach_nonchlorine", "tumble_dot1", "iron_dot1", "prof_dry_not"]
-ASTM_30 = ["wash_30C_dot1", "bleach_nonchlorine", "tumble_dot1", "iron_dot1", "prof_dry_not"]
+from engine.care.names import canon
+
+ISO_30 = ["washing_normal_30", "bleaching_onlySome", "drying_tumble_lower_60", "ironing_plate_110", "professional_dry_not"]
+ASTM_30 = ["washing_normal_30C_1dot", "bleaching_onlySome", "drying_tumble_lower_60", "ironing_plate_110",
+           "professional_dry_not"]
 CODE_GT = {
     "MWC003": {"ASTM": ASTM_30, "ISO": ISO_30, "CHINA": ISO_30},
     "MWC007": {"ASTM": ASTM_30, "ISO": ISO_30, "CHINA": ISO_30},
-    "MWW001": {"ASTM": ["wash_40C_dot2"] + ASTM_30[1:], "ISO": ["wash_40"] + ISO_30[1:], "CHINA": ["wash_40"] + ISO_30[1:]},
-    "MWC001": {"ASTM": ["wash_30C_dot1", "bleach_nonchlorine", "dry_line_curve", "iron_dot1", "prof_dry_not"],
-               "ISO": ["wash_30", "bleach_nonchlorine", "dry_line", "iron_dot1", "prof_dry_not"],
-               "CHINA": ["wash_30", "bleach_nonchlorine", "dry_line", "iron_dot1", "prof_dry_not"]},
+    "MWW001": {"ASTM": ["washing_normal_40C_2dot"] + ASTM_30[1:], "ISO": ["washing_normal_40"] + ISO_30[1:],
+               "CHINA": ["washing_normal_40"] + ISO_30[1:]},
+    "MWC001": {"ASTM": ["washing_normal_30C_1dot", "bleaching_onlySome", "drying_line_US", "ironing_plate_110",
+                        "professional_dry_not"],
+               "ISO": ["washing_normal_30", "bleaching_onlySome", "drying_line", "ironing_plate_110", "professional_dry_not"],
+               "CHINA": ["washing_normal_30", "bleaching_onlySome", "drying_line", "ironing_plate_110",
+                         "professional_dry_not"]},
 }
 # care set code of each sample work order (from the work order PDFs)
 WO_CODE = {"SW02182859W": "MWC003", "SW02184898W": "MWC007", "SW02185459W": "MWC003", "SW02186811W": "MWC007",
@@ -35,7 +41,8 @@ def items(kind: str):
         if not f.exists():
             return []
         with open(f, newline="") as fh:
-            return [(ROOT / "art_drawn" / r["file"], r["name"]) for r in csv.DictReader(fh) if r["name"]]
+            # labels written before the GINETEX renaming use the old codes
+            return [(ROOT / "art_drawn" / r["file"], canon(r["name"])) for r in csv.DictReader(fh) if r["name"]]
     out = []
     for p in sorted((ROOT / kind).glob("*.png")):
         m = PAT.match(p.stem)

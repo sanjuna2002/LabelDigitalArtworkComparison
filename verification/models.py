@@ -133,6 +133,10 @@ class CareIconResult(models.Model):
 
     job = models.ForeignKey(VerificationJob, on_delete=models.CASCADE, related_name="care_results")
     block = models.CharField(max_length=40, help_text="Care block on the label, e.g. 'Block 2'.")
+    size_key = models.CharField(
+        max_length=120, blank=True,
+        help_text="Label (size) the block is printed on; blank = on a side shared by every size, or not placed.")
+    block_bbox = models.JSONField(null=True, blank=True, help_text="[x0, y0, x1, y1] of the care block, PDF points")
     system = models.CharField(max_length=8, help_text="Symbol system: ASTM, ISO or CHINA.")
     position = models.PositiveSmallIntegerField()
     expected = models.CharField(max_length=40, blank=True, help_text="Icon name from the work order.")
@@ -160,6 +164,26 @@ class CareIconResult(models.Model):
     def found_text(self):
         from engine.care.names import text
         return text(self.found) if self.found else ""
+
+    @property
+    def expected_short(self):
+        from engine.care.names import short
+        return short(self.expected)
+
+    @property
+    def found_short(self):
+        from engine.care.names import short
+        return short(self.found)
+
+    @property
+    def category(self):
+        """Care category of this position (wash, bleach, ...), from the work order icon, else the label's."""
+        from engine.care.names import category_text
+        return category_text(self.expected or self.found)
+
+    @property
+    def system_text(self):
+        return {"ASTM": "US (ASTM)", "ISO": "EU (ISO)", "CHINA": "China (GB)"}.get(self.system, self.system)
 
 
 class ReviewAction(models.Model):

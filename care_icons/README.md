@@ -17,8 +17,26 @@ with PyTorch; the app only needs `onnxruntime`).
 
 73 names: 31 wash, 3 bleach, 21 drying (tumble + natural), 6 iron, 11 professional care, plus
 `_other` (not an icon). A new name exists only when the printed content differs (numbers, dots, bars,
-letters, lines, cross-out); drawing style does not make a new symbol. 38 names are linked to the
-transcriptions of Kralicek et al. (ICDAR 2019), Table IV.
+letters, lines, cross-out); drawing style does not make a new symbol.
+
+* **38 GINETEX symbols** (`ginetex=True`): the code is the GINETEX meaning written as in Kralicek et al.
+  (ICDAR 2019), Table IV (`washing_mild_40`, `drying_tumble_lower_60`, `professional_dry_normal_P`), and
+  the text is the GINETEX wording. The paper's symbol list cites the same GINETEX chart (its ref. [12]).
+* **34 other symbols** (US / ASTM D5489 styles, ISO 50 and 70 °C, "any" variants): codes in the same
+  style (`washing_normal_30C_1dot`, `drying_line_US`, `ironing_noSteam`), descriptive wording, not
+  checked against an official chart.
+* Codes used before 2026-11-24 (`wash_40_mild`, `tumble_dot1`, ...) are mapped by `names.LEGACY`;
+  saved results were converted by migration `verification/0008`.
+
+## Checked against GINETEX (2026-11-24)
+
+The drawings of the 38 GINETEX symbols were compared side by side with the table on the last page of
+GINETEX, *Textile Care Symbols* (https://www.ginetex.net/userfiles/files/Textile_care_symbols_en.pdf).
+33 matched. Five were drawn wrong in model v1/v2 and corrected for v3: hand wash (a hand reaching
+into the tub from above) and the four "in the shade" symbols (one diagonal line, not two). Also
+changed for v3: "do not bleach" drawn as an outline triangle only, the GINETEX iron shape (straight
+sloped front, separate handle bar) added as a style, and 110 °C ironing worded "without steam".
+GINETEX symbols are registered trademarks; the chart was used as a reference only.
 
 ## Data
 

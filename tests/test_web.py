@@ -172,7 +172,17 @@ class WebTests(TestCase):
         self.assertContains(r, "Care symbols")
         self.assertContains(r, "All 15 match")
         self.assertContains(r, "US (ASTM)")
-        self.assertContains(r, 'alt="Label: Tumble dry, low heat (1 dot)"')
+        # comparison table: names on both sides, how each label icon was read
+        self.assertContains(r, "Tumble drying possible, lower temperature 60 °C")
+        self.assertContains(r, "Read from the care font")
+        # side-by-side view: both documents with short names under each icon
+        self.assertContains(r, "Side by side")
+        self.assertContains(r, '<span class="care-tile-name">Tumble low</span>')
+        self.assertContains(r, "<figcaption>Artwork</figcaption>")
+        # the care card follows the size chips; this block is on a side shared by every size
+        self.assertContains(r, 'data-care-size="__all"')
+        self.assertContains(r, 'data-care-size="XS/XP/ECH/165/84A"')
+        self.assertContains(r, "shared by every size")
 
     @unittest.skipUnless(available(), "sample folders not present")
     @mock.patch("engine.rules.OCR_IGNORE_SPACING", False)  # so the CA spacing is WRONG

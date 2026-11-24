@@ -18,7 +18,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from engine.care.names import NAMES, OTHER
+from engine.care.names import NAMES, OTHER, spec
 
 C = 256          # canvas
 FONT_DIR = Path("C:/Windows/Fonts")
@@ -58,7 +58,7 @@ class Style:
         self.cross_over = ch([0.0, 0.06, 0.14, 0.22])   # cross overshoot beyond the shape
         self.circle_aspect = ch([1.0, 1.0, 1.15, 1.25, 1.4, 1.55])  # US do-not-dry-clean is an oval
         self.iron_thick_base = ch([False, False, True])  # Chinese style: heavy sole
-        self.tri_filled_cross = ch([True, False])        # ISO do-not-bleach: black triangle
+        self.tri_filled_cross = False                    # GINETEX: outline triangle (filled = old style, dropped in v3)
         self.dot_r = u(7, 12)
         self.square_r = ch([0, 0, 6, 12])                # rounded square corners
         self.circle_in = u(0.62, 0.78)                   # tumble circle size / square
@@ -66,6 +66,7 @@ class Style:
         self.iron_handle = u(0.42, 0.62)
         self.iron_over = ch([0, 0, 10, 20])
         self.iron_drop = ch([0, 0, 12, 24])
+        self.iron_ginetex = ch([True, False])            # v3: GINETEX body + handle bar (else the curved v2 iron)
         self.bar_gap = u(14, 22)
         self.dot_gap = u(2.4, 3.2)                       # dot spacing in dot radii
 
@@ -159,9 +160,37 @@ def _circle(d, s: Style):
 
 
 def _iron(d, s: Style):
-    """Iron: base, back, handle on top, curved front from the handle down to the tip."""
+    """Iron, two styles.
+
+    GINETEX (v3): a body with a flat sole, a straight sloped front with a
+    rounded top corner and a flat top, plus a separate handle bar above it
+    joined to the body at the back.
+    Curved (v2): handle line on top, curved front from the handle down to the tip.
+    """
     x0, x1 = 28, 228
     y0, y1 = 78, 192
+    if s.iron_ginetex:
+        body_top = y0 + (y1 - y0) * 0.42
+        front_top = x0 + (x1 - x0) * 0.3
+        r = 22
+        # straight sloped front up to just below the top, then a rounded corner
+        # (quadratic curve through the corner point) into the flat body top
+        a = (front_top - r * 0.45, body_top + r)
+        b = (front_top + r, body_top)
+        pts = [(x0, y1), a]
+        for i in range(1, 11):
+            t = i / 10
+            pts.append(((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * front_top + t * t * b[0],
+                        (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * body_top + t * t * b[1]))
+        pts += [(x1, body_top)]
+        _line(d, pts, s.w)
+        hx = x1 - (x1 - x0) * s.iron_handle
+        _line(d, [(hx, y0), (x1, y0), (x1, y1)], s.w)
+        if s.iron_thick_base:
+            d.rectangle([x0, y1 - s.w * 2.4, x1, y1 + s.w / 2], fill=0)
+        else:
+            _line(d, [(x0, y1), (x1, y1)], s.w)
+        return x0, y0, x1, y1
     hx = x1 - (x1 - x0) * s.iron_handle      # left end of the handle line
     over = s.iron_over                       # handle sticks out past the front curve
     _line(d, [(x1, y1), (x1, y0), (hx - over, y0)], s.w)
@@ -189,13 +218,21 @@ def _draw_wash(d, name, s):
     if parts == ["not"]:
         _cross(d, (x0, y0 - 10, x1, y1 + 4), s, over=min(s.cross_over, 0.1))
     elif parts == ["hand"]:
-        # simple hand: palm + four fingers + thumb
-        px, py = cx + 10, cy + 14
-        d.rounded_rectangle([px - 34, py - 18, px + 22, py + 26], radius=10, outline=0, width=max(4, s.w - 3))
+        # GINETEX: a hand reaching down into the tub from above - palm down,
+        # four finger tubes pointing into the water, thumb curled to the side
+        lw = max(4, s.w - 3)
+        px = cx + 2
+        top = y0 - 22                      # the wrist starts just above the rim
+        palm_bottom = y0 + 14
+        d.rectangle([px - 34, top, px + 32, palm_bottom], fill=255)       # hide the water line under the hand
+        _line(d, [(px - 34, top), (px - 34, palm_bottom)], lw)
+        _line(d, [(px + 32, top), (px + 32, palm_bottom + 12)], lw)
+        fw = 16
         for i in range(4):
-            fx = px - 30 + i * 15
-            _line(d, [(fx, py - 18), (fx, py - 44 + abs(i - 1.5) * 5)], max(4, s.w - 4))
-        _line(d, [(px - 34, py + 4), (px - 52, py - 12)], max(4, s.w - 4))
+            fx = px - 33 + i * fw
+            d.rounded_rectangle([fx, palm_bottom - 6, fx + fw - 2, y1 - 40 - abs(i - 1.5) * 6], radius=7, fill=255,
+                                outline=0, width=max(3, lw - 1))
+        d.arc([px - 62, top + 4, px - 26, top + 40], start=200, end=40, fill=0, width=lw)   # thumb
     elif parts == ["any"]:
         pass
     elif parts[0].startswith("dot"):
@@ -266,11 +303,15 @@ def _draw_dry(d, name, s):
             _line(d, [(x0 + W * f, y0 + W * 0.18), (x0 + W * f, y1 - W * 0.18)], lw)
         return
     shade = "shade" in parts
-    if shade:
+    if parts == ["shade"]:
+        # US "dry in shade": corner lines only (not checked against ASTM)
         for f in (0.22, 0.38):
             _line(d, [(x0, y0 + W * f), (x0 + W * f, y0)], max(4, s.w - 2))
-    if parts == ["shade"]:
         return
+    if shade:
+        # GINETEX: ONE diagonal line across the top-left corner (v2 wrongly drew two)
+        _line(d, [(x0, y0 + W * 0.45), (x0 + W * 0.45, y0)], lw)
+        cx, cy = cx + W * 0.08, cy + W * 0.06
     drip = "drip" in parts
     if parts[0] == "line":
         xs = (cx - W * 0.12, cx + W * 0.12) if drip else (cx,)
@@ -355,7 +396,8 @@ def draw(name: str, rng: random.Random | None = None) -> Image.Image:
     if name == OTHER:
         _draw_other(d, rng or random.Random(0), s)
     else:
-        DRAWERS[name.split("_")[0]](d, name, s)
+        key = spec(name)  # drawing key, e.g. "washing_mild_40" -> "wash_40_mild"
+        DRAWERS[key.split("_")[0]](d, key, s)
     return img
 
 

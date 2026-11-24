@@ -1,0 +1,1 @@
+{% if care.scopes|length == 1 %}{% if sc.key != "__all" %} hidden{% endif %}{% elif sc.key != care.scopes.1.key %} hidden{% endif %}

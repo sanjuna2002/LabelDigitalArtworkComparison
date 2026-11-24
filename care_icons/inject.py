@@ -44,16 +44,16 @@ from care_icons.render import draw
 DATA = Path(__file__).parent / "data"
 
 LOOKALIKE = {
-    "wash_30": ["wash_40", "wash_60", "wash_30_mild", "wash_not"],
-    "wash_30C_dot1": ["wash_40C_dot2", "wash_30C_dot1_mild", "wash_60C_dot4"],
-    "wash_40": ["wash_30", "wash_60", "wash_40_mild"],
-    "wash_40C_dot2": ["wash_30C_dot1", "wash_40C_dot2_mild"],
-    "bleach_nonchlorine": ["bleach_not", "bleach_any"],
-    "tumble_dot1": ["tumble_dot2", "tumble_not", "tumble_any"],
-    "dry_line": ["dry_flat", "dry_line_drip", "dry_line_curve"],
-    "dry_line_curve": ["dry_line", "dry_drip_3lines"],
-    "iron_dot1": ["iron_dot2", "iron_dot3", "iron_not"],
-    "prof_dry_not": ["prof_P", "prof_F", "prof_wet_not"],
+    "washing_normal_30": ["washing_normal_40", "washing_normal_60", "washing_mild_30", "washing_not"],
+    "washing_normal_30C_1dot": ["washing_normal_40C_2dot", "washing_mild_30C_1dot", "washing_normal_60C_4dot"],
+    "washing_normal_40": ["washing_normal_30", "washing_normal_60", "washing_mild_40"],
+    "washing_normal_40C_2dot": ["washing_normal_30C_1dot", "washing_mild_40C_2dot"],
+    "bleaching_onlySome": ["bleaching_not", "bleaching_any"],
+    "drying_tumble_lower_60": ["drying_tumble_normal_80", "drying_tumble_not", "drying_tumble_any"],
+    "drying_line": ["drying_flat", "drying_line_drip", "drying_line_US"],
+    "drying_line_US": ["drying_line", "drying_drip_US"],
+    "ironing_plate_110": ["ironing_plate_150", "ironing_plate_200", "ironing_not"],
+    "professional_dry_not": ["professional_dry_normal_P", "professional_dry_normal_F", "professional_wet_not"],
 }
 
 
@@ -145,7 +145,7 @@ def mutate(art_pdf, block, kind, rng, real):
     place = [_SAME] * len(row)
     extra = None
     if kind == "swap":
-        new = rng.choice(LOOKALIKE.get(ic.name, ["prof_P"]))
+        new = rng.choice(LOOKALIKE.get(ic.name, ["professional_dry_normal_P"]))
         png, src = icon_png(new, rng, real)
         place[k] = png
         info.update(new=new, src=src, expect="WRONG")
@@ -162,7 +162,8 @@ def mutate(art_pdf, block, kind, rng, real):
         pix = page.get_pixmap(dpi=300, clip=probe, colorspace=pymupdf.csGRAY)
         if (np.frombuffer(pix.samples, np.uint8) < 160).mean() > 0.002:
             return None, None
-        new = rng.choice(["wash_40", "bleach_not", "tumble_not", "iron_not", "prof_W", "dry_flat"])
+        new = rng.choice(["washing_normal_40", "bleaching_not", "drying_tumble_not", "ironing_not",
+                          "professional_wet_normal_W", "drying_flat"])
         png, src = icon_png(new, rng, real)
         extra = (nb, png)
         info.update(new=new, src=src, position=len(row) + 1, expect="ADDITIONAL")

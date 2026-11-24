@@ -179,6 +179,21 @@
     });
   });
 
+  // Care symbols: comparison table or the two documents side by side (remembered per browser).
+  var care = document.querySelector("[data-care]");
+  if (care) {
+    var careBtns = care.querySelectorAll("[data-care-view-btn]");
+    var showCare = function (view) {
+      careBtns.forEach(function (b) { b.setAttribute("aria-selected", b.dataset.careViewBtn === view ? "true" : "false"); });
+      care.querySelectorAll("[data-care-pane]").forEach(function (p) { p.hidden = p.dataset.carePane !== view; });
+      try { localStorage.setItem("lv-care-view", view); } catch (e) {}
+    };
+    careBtns.forEach(function (b) { b.addEventListener("click", function () { showCare(b.dataset.careViewBtn); }); });
+    var savedCare = null;
+    try { savedCare = localStorage.getItem("lv-care-view"); } catch (e) {}
+    if (savedCare === "visual") showCare("visual");
+  }
+
   // Results: size tabs pick the label; view tabs pick "Compliance analysis" or "Extracted data".
   // Both are kept in the address (#size=…&view=…) so a link opens the same view.
   var tabs = document.querySelectorAll("[data-size-tab]");
@@ -209,6 +224,8 @@
     var all = key === "__all";
     tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.sizeTab === key ? "true" : "false"); });
     document.querySelectorAll("[data-size-panel]").forEach(function (p) { p.hidden = !all && p.dataset.sizePanel !== key; });
+    // the care symbols card has one version per size, plus "__all"
+    document.querySelectorAll("[data-care-size]").forEach(function (p) { p.hidden = p.dataset.careSize !== (all ? "__all" : key); });
     document.body.classList.toggle("showing-all-sizes", all);
     syncPrintScope();
     saveHash();

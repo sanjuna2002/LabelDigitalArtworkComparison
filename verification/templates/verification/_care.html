@@ -1,22 +1,31 @@
 {% load ui %}{% with s=care.summary %}
-<section class="panel care-panel" aria-labelledby="care-title">
+<section class="panel care-panel" aria-labelledby="care-title" data-care>
   <div class="compliance-head">
     <div class="compliance-top">
       <h2 id="care-title">Care symbols</h2>
       {% if s.skipped %}<span class="score-pill" style="background:var(--warn-fill)">Not checked</span>
       {% elif not care.has_rows %}<span class="chip chip-neutral">No care symbols</span>
-      {% elif s.passed %}<span class="score-pill pass">All {{ s.total }} match</span>
-      {% else %}<span class="score-pill fail">{{ care.issues }} issue{{ care.issues|pluralize }}</span>{% endif %}
+      {% else %}{% for sc in care.scopes %}
+      <span class="score-pill {% if sc.issues %}fail{% else %}pass{% endif %}" data-care-size="{{ sc.key }}"{% include "verification/_care_hidden.html" %}>{% if sc.issues %}{{ sc.issues }} issue{{ sc.issues|pluralize }}{% else %}All {{ sc.total }} match{% endif %}</span>
+      {% endfor %}{% endif %}
     </div>
-    <p class="muted small care-lede">Every care icon in the work order is compared with the label, position by position, on each care block.
-      Icons typed in a care font are read from the font letter; drawn icons are recognised by the care icon model.</p>
+    <p class="muted small care-lede">Each care icon in the work order compared with the artwork, position by position, on the label picked above.
+      Icons typed in a care font are read from the font letter; drawn icons are named by the care icon model.</p>
     {% if care.has_rows %}
-    <div class="counts">
-      <span class="chip chip-MATCHED">{{ s.MATCHED }} matched</span>
-      <span class="chip chip-WRONG">{{ s.WRONG }} wrong</span>
-      <span class="chip chip-MISSING">{{ s.MISSING }} missing</span>
-      <span class="chip chip-ADDITIONAL">{{ s.ADDITIONAL }} additional</span>
-      {% if s.check_visually %}<span class="chip chip-neutral">{{ s.check_visually }} to check by eye</span>{% endif %}
+    <div class="care-bar">
+      {% for sc in care.scopes %}
+      <div class="counts" data-care-size="{{ sc.key }}"{% include "verification/_care_hidden.html" %}>
+        <span class="chip chip-MATCHED">{{ sc.counts.MATCHED }} matched</span>
+        <span class="chip chip-WRONG">{{ sc.counts.WRONG }} wrong</span>
+        <span class="chip chip-MISSING">{{ sc.counts.MISSING }} missing</span>
+        <span class="chip chip-ADDITIONAL">{{ sc.counts.ADDITIONAL }} additional</span>
+        {% if sc.unsure %}<span class="chip chip-neutral">{{ sc.unsure }} to check by eye</span>{% endif %}
+      </div>
+      {% endfor %}
+      <div class="seg" role="tablist" aria-label="Care symbol view">
+        <button class="seg-btn" type="button" role="tab" data-care-view-btn="table" aria-selected="true">Table</button>
+        <button class="seg-btn" type="button" role="tab" data-care-view-btn="visual" aria-selected="false">Side by side</button>
+      </div>
     </div>
     {% endif %}
   </div>
@@ -24,52 +33,94 @@
   {% if s.skipped %}
   <div class="care-empty"><div class="notice">{% icon 'alert' %}<div>{{ s.skipped }}</div></div></div>
   {% elif not care.has_rows %}
-  <p class="care-empty muted">Neither the work order nor the label has care symbols.</p>
+  <p class="care-empty muted">Neither the work order nor the artwork has care symbols.</p>
   {% else %}
-  <div class="care-key small muted" aria-hidden="true"><span class="care-key-tile">WO</span>work order icon above, <span class="care-key-tile">Label</span>label icon below</div>
-  {% for b in care.blocks %}
-  <details class="care-block"{% if b.issues %} open{% endif %}>
+  {% for sc in care.scopes %}
+  <div class="care-scope" data-care-size="{{ sc.key }}"{% include "verification/_care_hidden.html" %}>
+  {% for g in sc.groups %}
+  <details class="care-block"{% if g.issues or forloop.first %} open{% endif %}>
     <summary>
-      <span class="dot{% if b.issues %} has-issues{% endif %}"></span>
-      <span class="care-block-name">{{ b.name }}</span>
-      <span class="muted small">{{ b.count }} icon{{ b.count|pluralize }} · {% if b.issues %}{{ b.issues }} issue{{ b.issues|pluralize }}{% else %}all match{% endif %}</span>
+      <span class="dot{% if g.issues %} has-issues{% endif %}"></span>
+      <span class="care-block-name">{{ g.title }}</span>
+      <span class="muted small">{{ g.where }} · {{ g.positions }} icon{{ g.positions|pluralize }} · {% if g.issues %}{{ g.issues }} issue{{ g.issues|pluralize }}{% else %}all match{% endif %}</span>
       {% icon 'chevron' 18 'chev' %}
     </summary>
-    <div class="care-body">
-      <div class="care-grid" style="--cols: {{ b.cols }}" role="table" aria-label="{{ b.name }} care icons">
-        {% for row in b.grid %}
-        <div class="care-row" role="row">
-          <div class="care-sys" role="rowheader">{{ row.label }}</div>
-          {% for c in row.cells %}
-          <div class="care-cell care-{{ c.status }}" role="cell" title="Position {{ c.position }}: {{ c.status|lower }}{% if c.expected %} · work order: {{ c.expected_text }}{% endif %}{% if c.found %} · label: {{ c.found_text }}{% endif %}">
-            <span class="care-tile">{% if c.expected_crop %}<img src="{% url 'media' c.expected_crop %}" alt="Work order: {{ c.expected_text }}" loading="lazy">{% else %}<span class="care-none">none</span>{% endif %}</span>
-            <span class="care-tile">{% if c.found_crop %}<img src="{% url 'media' c.found_crop %}" alt="Label: {{ c.found_text }}" loading="lazy">{% else %}<span class="care-none">missing</span>{% endif %}</span>
-            <span class="care-mark" aria-hidden="true">{% if c.status == "MATCHED" %}{% icon 'check' 11 %}{% elif c.status == "WRONG" %}{% icon 'x' 11 %}{% else %}{% icon 'plus-small' 11 %}{% endif %}</span>
-          </div>
-          {% endfor %}
-        </div>
-        {% endfor %}
-      </div>
-      {% if b.problems %}
+
+    <div class="care-pane" data-care-pane="table">
       <div class="table-wrap">
         <table class="data care-table">
-          <thead><tr><th>Position</th><th>Work order</th><th>Label</th><th>Status</th></tr></thead>
+          <thead><tr><th>Position</th><th>Work order</th><th>Artwork</th><th>Status</th></tr></thead>
           <tbody>
-          {% for c in b.problems %}
-          <tr>
-            <td class="nowrap">{{ c.system }} · {{ c.position }}</td>
-            <td>{% if c.expected %}{{ c.expected_text }}{% else %}<span class="empty-cell">Not in the work order</span>{% endif %}</td>
-            <td>{% if c.found %}{{ c.found_text }}<span class="side-tag">{% if c.how == "font" %}care font letter{% else %}model {{ c.confidence|percent }}{% endif %}</span>{% else %}<span class="found-missing">-- Missing --</span>{% endif %}
-              {% if c.note %}<p class="note">{{ c.note }}</p>{% endif %}</td>
+          {% for c in g.rows %}
+          <tr class="care-tr care-tr-{{ c.status }}">
+            <td class="nowrap">
+              <span class="cell-label">{{ c.system_text }}</span>
+              <span class="cell-text">{{ c.position }}. {{ c.category|default:"Icon" }}</span>
+            </td>
+            <td>
+              {% if c.expected %}
+              <div class="care-item">
+                <span class="care-thumb">{% if c.expected_crop %}<img src="{% url 'media' c.expected_crop %}" alt="" loading="lazy">{% endif %}</span>
+                <span class="cell-text">{{ c.expected_text }}</span>
+              </div>
+              {% else %}<span class="empty-cell">Not in the work order</span>{% endif %}
+            </td>
+            <td>
+              {% if c.found %}
+              <div class="care-item">
+                <span class="care-thumb">{% if c.found_crop %}<img src="{% url 'media' c.found_crop %}" alt="" loading="lazy">{% endif %}</span>
+                <span>
+                  <span class="cell-text">{{ c.found_text }}</span>
+                  <span class="side-tag">{% if c.how == "font" %}Read from the care font{% else %}Model {{ c.confidence|percent }} sure{% endif %}</span>
+                  {% if c.note %}<span class="care-unsure">Check by eye</span>{% endif %}
+                </span>
+              </div>
+              {% else %}<span class="found-missing">-- Missing --</span>{% endif %}
+            </td>
             <td><span class="chip chip-{{ c.status }}">{{ c.status }}</span></td>
           </tr>
           {% endfor %}
           </tbody>
         </table>
       </div>
-      {% endif %}
+    </div>
+
+    <div class="care-pane care-visual" data-care-pane="visual" hidden>
+      <figure class="care-side">
+        <figcaption>Work order</figcaption>
+        <div class="care-sgrid" style="--cols: {{ g.cols }}">
+          {% for row in g.grid %}
+          <span class="care-sys">{{ row.label }}</span>
+          {% for c in row.cells %}
+          <span class="care-tile{% if c.status != 'MATCHED' %} is-{{ c.status|lower }}{% endif %}" title="{{ c.position }}. {{ c.expected_text|default:'Not in the work order' }}">
+            <span class="care-tile-img">{% if c.expected_crop %}<img src="{% url 'media' c.expected_crop %}" alt="{{ c.expected_text }}" loading="lazy">{% else %}<span class="care-none">None</span>{% endif %}</span>
+            <span class="care-tile-name">{{ c.expected_short|default:"Not in the work order" }}</span>
+          </span>
+          {% endfor %}
+          {% endfor %}
+        </div>
+      </figure>
+      <figure class="care-side">
+        <figcaption>Artwork</figcaption>
+        <div class="care-sgrid" style="--cols: {{ g.cols }}">
+          {% for row in g.grid %}
+          <span class="care-sys">{{ row.label }}</span>
+          {% for c in row.cells %}
+          <span class="care-tile{% if c.status != 'MATCHED' %} is-{{ c.status|lower }}{% endif %}{% if c.note %} is-unsure{% endif %}" title="{{ c.position }}. {{ c.found_text|default:'Missing' }}{% if c.status != 'MATCHED' %} ({{ c.status|lower }}){% endif %}">
+            <span class="care-tile-img">{% if c.found_crop %}<img src="{% url 'media' c.found_crop %}" alt="{{ c.found_text }}" loading="lazy">{% else %}<span class="care-none">Missing</span>{% endif %}</span>
+            <span class="care-tile-name">{{ c.found_short|default:"Missing" }}</span>
+            {% if c.status != "MATCHED" %}<span class="care-flag">{{ c.status|status_text }}</span>{% endif %}
+          </span>
+          {% endfor %}
+          {% endfor %}
+        </div>
+      </figure>
     </div>
   </details>
+  {% empty %}
+  <p class="care-empty muted">No care block was found on this label.</p>
+  {% endfor %}
+  </div>
   {% endfor %}
   {% endif %}
 </section>

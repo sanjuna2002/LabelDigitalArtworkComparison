@@ -147,6 +147,24 @@ def _fail(job, message, action):
     return job
 
 
+def _place_care_blocks(blocks, regions) -> dict:
+    """{block label: (size_key, bbox)}: the label a care block sits on is the
+    label area that holds the centre of the block. A block on an area with no
+    size (a side shared by every size), or outside every area, gets ""."""
+    out = {}
+    for b in blocks:
+        x0, y0, x1, y1 = b.bbox
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        size = ""
+        for reg in regions:
+            rx0, ry0, rx1, ry1 = reg.bbox
+            if rx0 <= cx <= rx1 and ry0 <= cy <= ry1:
+                size = reg.size_key or ""
+                break
+        out[b.label] = (size, [round(float(v), 2) for v in b.bbox])
+    return out
+
+
 def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
     wo = o.wo
     work_order = WorkOrder.objects.create(
@@ -215,8 +233,11 @@ def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
     ])
 
     if o.care is not None:
+        placed = _place_care_blocks(o.care.label_blocks, art.regions)
         CareIconResult.objects.bulk_create([
-            CareIconResult(job=job, block=r.block, system=r.system, position=r.position, expected=r.expected,
+            CareIconResult(job=job, block=r.block, size_key=placed.get(r.block, ("", None))[0],
+                           block_bbox=placed.get(r.block, ("", None))[1],
+                           system=r.system, position=r.position, expected=r.expected,
                            found=r.found, status=r.status, confidence=r.confidence,
                            how=getattr(r.found_icon, "how", "") if r.found_icon else "", note=r.note,
                            expected_crop=media_rel(r.expected_crop) if r.expected_crop else "",
