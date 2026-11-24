@@ -23,22 +23,50 @@ Files: `care_icons/train_siamese.py`, `engine/care/verify.py`, threshold in `eng
 **0.653**, the value at which 0.5 % of hard different pairs (same category, e.g. wash 30 vs wash 40)
 would be called "same". Similarities within 0.05 of it get "check by eye".
 
-### Pair verification metrics
+### Pair verification metrics (`verify_eval.py`, `data/verify_results.json`)
 
-| | Synthetic validation pairs (all 72 symbols) | Real ITL pairs (10 symbols) | Pixel comparison baseline (real) |
-|---|---|---|---|
-| Pairs | 20,000 same / 20,000 hard / 20,000 easy | 15,079 same / 2,374 hard / 69,812 easy | 9,300 sampled |
-| ROC AUC (all different pairs) | 0.998 | 1.000 | 0.962 |
-| ROC AUC (hard pairs) | 0.998 | 1.000 | 0.841 |
-| EER (hard pairs) | 0.84 % | 0 % | 11.7 % (all) |
-| True accept rate at threshold (same pairs called same) | 97.1 % | 100 % | 85.2 % |
-| False accept rate at threshold (different called same) | 0.5 % hard, 0.14 % easy | 0 % | 1.3 % |
-| F1 for finding a wrong icon | – | 1.000 | 0.977 |
+"Positive" = a different pair (a wrong icon the check must catch). TAR = same pairs accepted;
+FAR = different pairs wrongly accepted (the dangerous error). The model is scored at the app's
+threshold (0.653); the picture baselines at their own best threshold (best MCC). 95 % confidence
+intervals by bootstrap (1,000 resamples).
 
-On the real pairs the least similar same pair scored 0.751 and the most similar different pair
-0.411, both clear of the threshold. Real-pair results are again perfect because the real set holds
-only 10 symbols with many repeated icons; **the synthetic result (97.1 % accepted at 0.5 % hard
-false accepts, EER 0.84 %) is the realistic figure**.
+**Synthetic look-alike pairs** (held-out drawings, all 72 symbols; 20,000 same vs 20,000 different
+symbols of the same category) - the realistic, hardest test:
+
+| Method | ROC AUC | PR AUC | EER | TAR @ FAR 1 % | TAR @ FAR 0.1 % | TAR at thr. | FAR at thr. | F1 | MCC |
+|---|---|---|---|---|---|---|---|---|---|
+| **Model (fingerprints)** | **0.998** [0.9975, 0.9984] | **0.998** | **0.84 %** [0.74, 0.92] | **99.5 %** | **49.9 %** [30.8, 74.8] | **97.1 %** | **0.50 %** | **0.983** [0.982, 0.985] | **0.966** [0.964, 0.969] |
+| SSIM | 0.663 | 0.653 | 39.0 % | 5.3 % | 0.6 % | 55.2 % | 32.3 % | 0.637 | 0.231 |
+| Pixel correlation | 0.695 | 0.678 | 35.9 % | 8.7 % | 2.2 % | 69.3 % | 41.5 % | 0.618 | 0.279 |
+
+Including easy different pairs (other categories) the model reaches ROC AUC 0.998, EER 0.62 %,
+TAR @ FAR 0.1 % 77.5 %, F1 0.991, MCC 0.974; SSIM / pixels 0.726 / 0.766 AUC.
+
+**Real ITL pairs** (155 work order icons x 563 artwork icons; 15,079 same, 2,374 look-alike, 69,812
+other; 10 symbols):
+
+| Method | Pairs | ROC AUC | PR AUC | EER | TAR @ FAR 0.1 % | F1 | MCC |
+|---|---|---|---|---|---|---|---|
+| **Model**, look-alike | all | **1.000** | **1.000** | **0 %** | **100 %** | **1.000** | **1.000** |
+| SSIM, look-alike | 9,300 sampled | 0.848 | 0.482 | 23.0 % | 36.9 % | 0.505 | 0.456 |
+| Pixel correlation, look-alike | 9,300 sampled | 0.846 | 0.363 | 20.9 % | 52.8 % | 0.478 | 0.394 |
+| **Model**, all | all | **1.000** | **1.000** | **0 %** | **100 %** | **1.000** | **1.000** |
+| SSIM, all | 9,300 sampled | 0.964 | 0.991 | 11.2 % | 60.7 % | 0.974 | 0.841 |
+| Pixel correlation, all | 9,300 sampled | 0.961 | 0.990 | 12.7 % | 59.3 % | 0.978 | 0.867 |
+
+Closest real cases: lowest same-icon similarity 0.751, highest different-icon similarity 0.411
+(threshold 0.653). Bootstrap over work order icons gives [1.000, 1.000] for AUC, F1 and MCC: the
+real set is too small and repetitive (10 symbols) to show any error - an upper bound.
+
+**How to read it:** on the realistic synthetic test the model separates look-alike symbols almost
+perfectly (AUC 0.998, EER 0.84 %, MCC 0.966) and far better than classic picture measures (SSIM
+0.663, pixel correlation 0.695). Its weak point is the very strict operating point: holding false
+accepts to 0.1 % accepts only about half of the same pairs (49.9 %, wide CI 31-75 %), because some
+synthetic images are deliberately degraded far beyond real print. At the app's threshold (FAR 0.5 %
+on look-alikes) 97.1 % of same pairs are accepted.
+
+Figures: `care_icons/figures/verify_roc_synthetic.png` (ROC curves, model vs SSIM vs pixels) and
+`care_icons/figures/verify_similarity_histograms.png` (similarity of same vs different pairs).
 
 ### In the app (11 sample artworks, mistake test)
 

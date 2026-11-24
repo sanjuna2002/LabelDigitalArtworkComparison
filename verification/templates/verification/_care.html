@@ -22,10 +22,6 @@
         {% if sc.unsure %}<span class="chip chip-neutral">{{ sc.unsure }} to check by eye</span>{% endif %}
       </div>
       {% endfor %}
-      <div class="seg" role="tablist" aria-label="Care symbol view">
-        <button class="seg-btn" type="button" role="tab" data-care-view-btn="table" aria-selected="true">Table</button>
-        <button class="seg-btn" type="button" role="tab" data-care-view-btn="visual" aria-selected="false">Side by side</button>
-      </div>
     </div>
     {% endif %}
   </div>
@@ -46,7 +42,7 @@
       {% icon 'chevron' 18 'chev' %}
     </summary>
 
-    <div class="care-pane" data-care-pane="table">
+    <div class="care-pane">
       <div class="table-wrap">
         <table class="data care-table">
           <thead><tr><th>Position</th><th>Work order</th><th>Artwork</th><th class="num">Similarity</th><th>Status</th></tr></thead>
@@ -83,39 +79,6 @@
           </tbody>
         </table>
       </div>
-    </div>
-
-    <div class="care-pane care-visual" data-care-pane="visual" hidden>
-      <figure class="care-side">
-        <figcaption>Work order</figcaption>
-        <div class="care-sgrid" style="--cols: {{ g.cols }}">
-          {% for row in g.grid %}
-          <span class="care-sys">{{ row.label }}</span>
-          {% for c in row.cells %}
-          <span class="care-tile{% if c.status != 'MATCHED' %} is-{{ c.status|lower }}{% endif %}" title="{{ c.position }}. {{ c.expected_text|default:'Not in the work order' }}">
-            <span class="care-tile-img">{% if c.expected_crop %}<img src="{% url 'media' c.expected_crop %}" alt="{{ c.expected_text }}" loading="lazy">{% else %}<span class="care-none">None</span>{% endif %}</span>
-            <span class="care-tile-name">{{ c.expected_short|default:"Not in the work order" }}</span>
-          </span>
-          {% endfor %}
-          {% endfor %}
-        </div>
-      </figure>
-      <figure class="care-side">
-        <figcaption>Artwork</figcaption>
-        <div class="care-sgrid" style="--cols: {{ g.cols }}">
-          {% for row in g.grid %}
-          <span class="care-sys">{{ row.label }}</span>
-          {% for c in row.cells %}
-          <span class="care-tile{% if c.status != 'MATCHED' %} is-{{ c.status|lower }}{% endif %}{% if c.note %} is-unsure{% endif %}" title="{{ c.position }}. {{ c.found_text|default:'Missing' }}{% if c.status != 'MATCHED' %} ({{ c.status|lower }}){% endif %}">
-            <span class="care-tile-img">{% if c.found_crop %}<img src="{% url 'media' c.found_crop %}" alt="{{ c.found_text }}" loading="lazy">{% else %}<span class="care-none">Missing</span>{% endif %}</span>
-            <span class="care-tile-name">{{ c.found_short|default:"Missing" }}</span>
-            {% if c.similarity is not None %}<span class="care-tile-sim">{{ c.similarity|percent }} similar</span>{% endif %}
-            {% if c.status != "MATCHED" %}<span class="care-flag">{{ c.status|status_text }}</span>{% endif %}
-          </span>
-          {% endfor %}
-          {% endfor %}
-        </div>
-      </figure>
     </div>
   </details>
   {% empty %}

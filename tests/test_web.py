@@ -177,10 +177,9 @@ class WebTests(TestCase):
         self.assertContains(r, "Tumble drying possible, lower temperature 60 °C")
         self.assertContains(r, "sure")                   # every icon is named by the model
         self.assertNotContains(r, "Read from the care font")
-        # side-by-side view: both documents with short names under each icon
-        self.assertContains(r, "Side by side")
-        self.assertContains(r, '<span class="care-tile-name">Tumble low</span>')
-        self.assertContains(r, "<figcaption>Artwork</figcaption>")
+        # one view only: the comparison table (the side-by-side view was removed)
+        self.assertNotContains(r, "Side by side")
+        self.assertContains(r, "Similarity")
         # the care card follows the size chips; this block is on a side shared by every size
         self.assertContains(r, 'data-care-size="__all"')
         self.assertContains(r, 'data-care-size="XS/XP/ECH/165/84A"')
