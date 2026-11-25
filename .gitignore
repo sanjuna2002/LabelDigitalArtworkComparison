@@ -21,3 +21,5 @@ Double Side/
 # (real icon crops come from customer samples)
 .venv-train/
 care_icons/data/
+# v5: GINETEX booklet, ITL reference crops and generated images (not committed)
+care_v5/data/

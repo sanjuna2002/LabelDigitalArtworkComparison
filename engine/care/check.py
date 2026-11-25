@@ -34,7 +34,7 @@ def _keep(crops):
 
 def run_care_check(wo_pdf, artwork_pdf, crops_dir: Path | None = None) -> CareResult:
     if not classifier.available():
-        raise ModelMissing("Care icon model file not found (engine/care/model/care_icons.onnx).")
+        raise ModelMissing(f"Care icon model file not found ({classifier.MODEL_DIR / 'care_icons.onnx'}).")
     wo_blocks = work_order_icons(wo_pdf)
     classifier.classify([i for b in wo_blocks for i in b.icons])
     found = artwork_icons(artwork_pdf, keep=_keep)

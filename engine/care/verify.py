@@ -21,7 +21,9 @@ from pathlib import Path
 
 import numpy as np
 
-MODEL_DIR = Path(__file__).parent / "model"
+from .modelpath import model_dir
+
+MODEL_DIR = model_dir()   # care_v5/model by default; CARE_MODEL=v4 for engine/care/model
 DEFAULT = {"threshold": 0.8, "band": 0.05}
 
 

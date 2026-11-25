@@ -53,6 +53,7 @@ class Icon:
     second: str = ""             # runner-up name and score, e.g. "washing_normal_40 0.03"
     how: str = ""                # font | model
     embedding: object = None     # fingerprint (128 numbers) used for icon-to-icon comparison
+    unknown: bool = False        # fingerprint far from every symbol the model knows (v5 open-set check)
 
 
 @dataclass

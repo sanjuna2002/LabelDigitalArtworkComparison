@@ -18,10 +18,11 @@ from pathlib import Path
 
 import numpy as np
 
+from .modelpath import model_dir
 from .names import OTHER, canon
 from .preprocess import normalise
 
-MODEL_DIR = Path(__file__).parent / "model"
+MODEL_DIR = model_dir()   # care_v5/model by default; CARE_MODEL=v4 for engine/care/model
 UNSURE_BELOW = 0.80     # confidence under this -> "check visually"
 
 # Care font character -> icon name. Built from the sample artworks and checked
@@ -107,11 +108,24 @@ def classify(icons) -> None:
         return
     probs, embs, classes = predict([ic.image for ic in todo])
     order = np.argsort(-probs, axis=1)
-    for ic, p, o, e in zip(todo, probs, order, embs):
+    _, nearest = fingerprint_match(embs)
+    limit = unknown_threshold()
+    for ic, p, o, e, near in zip(todo, probs, order, embs, nearest):
         ic.embedding = e
         ic.name, ic.confidence = classes[o[0]], float(p[o[0]])
         ic.second = f"{classes[o[1]]} {p[o[1]]:.2f}"
         ic.how = "model"
+        # fingerprint far from every known symbol: a shape the model has never learned
+        ic.unknown = bool(limit is not None and ic.name != OTHER and float(near) < limit)
+
+
+def unknown_threshold() -> float | None:
+    """Open-set limit from verify.json (v5); None for models without one."""
+    try:
+        v = json.loads((MODEL_DIR / "verify.json").read_text()).get("unknown_threshold")
+    except (OSError, ValueError):
+        return None
+    return float(v) if v is not None else None
 
 
 def is_icon(ic) -> bool:

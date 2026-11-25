@@ -187,6 +187,8 @@ def compare(wo_blocks: list[IconBlock], found_blocks: list[IconBlock]) -> CareRe
                 else:
                     status = ADDITIONAL
                 note = "check visually" if sim is not None and verify.unsure(sim) else ""
+                if any(getattr(i, "unknown", False) for i in (e, g) if i is not None):
+                    note = "unlike any known care symbol; check visually"
                 pc = ss = None
                 if e is not None and g is not None:
                     pc, ss = picture.pixel_correlation(e.image, g.image), picture.ssim(e.image, g.image)
