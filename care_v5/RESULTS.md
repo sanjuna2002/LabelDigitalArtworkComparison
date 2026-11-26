@@ -1,9 +1,10 @@
 # Care icon model v5: results
 
 Measured 2026-11-25. Raw numbers: `results/metrics.json` (evaluate.py), `results/inject_v5.json`,
-`results/inject_v4.json` (inject_test.py). Figures: `results/roc_synthetic.png`, `results/roc_real.png`,
+`results/inject_v4.json` (inject test). Figures: `results/roc_synthetic.png`, `results/roc_real.png`,
 `results/similarity_hist_synthetic.png`. Both models were run from their exported ONNX files, as in the app.
-"v4" below is the model the app used until now (v4 naming model + Siamese fine-tuning, `engine/care/model`).
+"v4" below is the model the app used before v5 (v4 naming model + Siamese fine-tuning). It has since been
+removed from the project; its numbers are kept here for comparison only, and `evaluate.py` no longer runs it.
 
 ## Model and data
 
@@ -85,7 +86,7 @@ v5 leaves a wider gap between same and different real pairs (0.960 vs 0.187) tha
 
 **The 5 misses**: 4 × "tumble dry low" replaced by "tumble dry, any heat" (the US circle with no dot: not in
 v5's vocabulary, as neither GINETEX nor the ITL samples have it) and 1 × "iron 110" replaced by "iron 150".
-All 5 replacement icons were drawn by the **v4 training renderer** (`care_icons/render.py`): the test plants
+All 5 replacement icons were drawn by the **v4 training renderer** (now `care_v5/render.py`): the test plants
 real ITL crops where one exists and otherwise v4-style drawings, so it favours v4, which was trained on exactly
 those drawings.
 

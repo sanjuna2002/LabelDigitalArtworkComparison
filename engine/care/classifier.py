@@ -6,8 +6,8 @@ Every icon is named by the model from its picture, including icons typed
 with a care font (artwork live text). FONT_MAP (care font letter -> icon)
 is kept but switched off (USE_FONT_MAP), so every result comes from one method.
 
-The model file is made by care_icons/train.py (separate environment with
-PyTorch) and saved in engine/care/model/.
+The model files are made by care_v5/train.py (separate environment with
+PyTorch) and saved in care_v5/model/.
 """
 
 from __future__ import annotations
@@ -18,11 +18,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .modelpath import model_dir
 from .names import OTHER, canon
 from .preprocess import normalise
 
-MODEL_DIR = model_dir()   # care_v5/model by default; CARE_MODEL=v4 for engine/care/model
+MODEL_DIR = Path(__file__).resolve().parents[2] / "care_v5" / "model"
 UNSURE_BELOW = 0.80     # confidence under this -> "check visually"
 
 # Care font character -> icon name. Built from the sample artworks and checked
@@ -55,7 +54,7 @@ def _load():
     with _lock:
         if _model is None:
             if not available():
-                raise ModelMissing("Care icon model not found: run care_icons/train.py")
+                raise ModelMissing("Care icon model not found: run care_v5/train.py")
             import onnxruntime as ort
             sess = ort.InferenceSession(str(MODEL_DIR / "care_icons.onnx"), providers=["CPUExecutionProvider"])
             # model files saved before the GINETEX renaming list the old codes

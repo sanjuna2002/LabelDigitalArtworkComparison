@@ -1,6 +1,7 @@
-"""Step 7: mistake-injection test on the real sample pairs.
+"""Step 8: mistake-injection test on the real sample pairs, through the full
+app care check (v5 model).
 
-    .venv-train\\Scripts\\python -m care_icons.inject [--per-pair 8]
+    .venv-train\\Scripts\\python -m care_v5.inject [--per-pair 8]
 
 For every sample pair whose work order has a care set:
   * clean run    - the artwork as it is; any non-MATCHED icon or "check
@@ -14,14 +15,16 @@ For every sample pair whose work order has a care set:
 
 A care-font icon is removed with a redaction (its letter disappears from
 the text layer); a drawn icon is painted over in white. Replacement icons
-are real crops from other samples where one exists, else drawn icons.
+are real crops from other samples where one exists, else icons drawn by
+render.py (the old v4 training renderer, kept only for this test so the
+planted mistakes stay the same as in the recorded results).
 
 Scores (positive = the label has a mistake):
     catch rate        mutated blocks flagged / mutated blocks
     located           the flag is at the changed position with the right status
     false alarm rate  clean blocks flagged / clean blocks
     precision         flagged blocks that really had a mistake / flagged blocks
-Writes data/inject_results.json.
+Same random seed every run. Writes care_v5/results/inject_v5.json.
 """
 from __future__ import annotations
 
@@ -38,10 +41,10 @@ import pymupdf
 
 from engine.care.check import run_care_check
 from engine.care.compare import MATCHED
-from care_icons.real_gt import WO_CODE, items as real_items
-from care_icons.render import draw
+from care_v5.real_gt import WO_CODE, items as real_items
+from care_v5.render import draw
 
-DATA = Path(__file__).parent / "data"
+OUT = Path(__file__).parent / "results" / "inject_v5.json"
 
 LOOKALIKE = {
     "washing_normal_30": ["washing_normal_40", "washing_normal_60", "washing_mild_30", "washing_not"],
@@ -272,7 +275,8 @@ def main(per_pair: int):
     }
     rec, prec = summary["catch_rate"], summary["precision"]
     summary["f1"] = 2 * rec * prec / (rec + prec) if rec + prec else 0
-    (DATA / "inject_results.json").write_text(json.dumps({"summary": summary, "log": log}, indent=1))
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps({"summary": summary, "log": log}, indent=1))
     print(json.dumps(summary, indent=1))
 
 

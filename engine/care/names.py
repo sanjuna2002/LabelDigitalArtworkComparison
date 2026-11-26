@@ -17,8 +17,8 @@ bars, letters, lines, cross-out). Drawing style (line weight, tub or iron
 shape, a cross that overshoots the circle) is not a different symbol: the
 US, EU and Chinese drawings of one symbol share a name.
 
-`spec` is the short drawing key used by the training renderer
-(care_icons/render.py); `LEGACY` maps the codes used before 2026-11-24
+`spec` is the short drawing key used by the old v4 renderer
+(care_v5/render.py); `LEGACY` maps the codes used before 2026-11-24
 (model v1-v3, saved results) to the current codes.
 
 References: GINETEX, Textile Care Symbols, https://www.ginetex.net/userfiles/files/Textile_care_symbols_en.pdf
@@ -84,7 +84,7 @@ _GINETEX_TEXT = {
 }
 
 # (spec, code, category, text when not GINETEX) - ORDER IS FIXED: it is the
-# order of the model's outputs (engine/care/model/classes.json).
+# order of the model's outputs (care_v5/model/classes.json).
 _PROC = {"": "normal", "mild": "mild", "verymild": "veryMild"}
 _ROWS: list[tuple[str, str, str, str]] = [
     ("wash_not", "washing_not", "wash", ""),

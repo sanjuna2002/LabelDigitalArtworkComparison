@@ -17,9 +17,7 @@ Double Side/
 .vscode/
 .claude/
 
-# Care icon training: separate PyTorch environment and generated data
-# (real icon crops come from customer samples)
+# Care icon training: separate PyTorch environment
 .venv-train/
-care_icons/data/
-# v5: GINETEX booklet, ITL reference crops and generated images (not committed)
+# v5: GINETEX booklet, real ITL icon crops (from customer samples) and generated images (not committed)
 care_v5/data/

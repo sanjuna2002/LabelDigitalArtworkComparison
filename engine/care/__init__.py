@@ -6,6 +6,6 @@
     classifier  ONNX model: icon image -> name + confidence
     compare     expected vs found, position by position -> MATCHED / WRONG / ...
 
-Training code lives in care_icons/ (separate environment with PyTorch); the
-app only needs onnxruntime and the exported model file.
+Training code lives in care_v5/ (separate environment with PyTorch); the
+app only needs onnxruntime and the exported model in care_v5/model/.
 """

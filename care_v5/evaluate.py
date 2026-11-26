@@ -1,9 +1,9 @@
-"""Step 7-8: evaluate v5 (and v4 for comparison) and write the metrics.
+"""Step 8: evaluate the v5 model and write the metrics.
 
     .venv-train\\Scripts\\python -m care_v5.evaluate
 
-Both models are run from their exported ONNX files, exactly as the app runs
-them. Sections:
+The model is run from its exported ONNX file, exactly as the app runs it.
+Sections:
 
   1. synthetic test split   naming accuracy; pair verification (same vs
                             look-alike) for the model, SSIM and pixel correlation
@@ -17,7 +17,7 @@ them. Sections:
                             kinds never used in training (unseen marks)
 
 "Positive" in pair metrics = a DIFFERENT pair (a mistake the check must
-catch), as in care_icons/RESULTS.md. TAR = same pairs accepted, FAR =
+catch). TAR = same pairs accepted, FAR =
 different pairs accepted (the dangerous error).
 Writes care_v5/results/metrics.json and figures.
 """
@@ -32,7 +32,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-from care_icons import real_gt
+from care_v5 import real_gt
 from engine.care.names import BY_NAME, OTHER, canon
 from engine.care.picture import pixel_correlation_norm, ssim_norm
 from engine.care.preprocess import normalise
@@ -42,7 +42,6 @@ from care_v5.vocab import CLASSES, ICONS
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "results"
-V4_DIR = ROOT.parent / "engine" / "care" / "model"
 V5_DIR = ROOT / "model"
 PAT = re.compile(r"(SW\d+W)_[sb]\d+_r\d+_c\d+_([A-Z]+)")
 rng = np.random.default_rng(0)
@@ -232,19 +231,13 @@ def real_pairs(model: Onnx, emb, label: str, picture: bool):
     return out, curves
 
 
-def unseen(v5: Onnx, v4: Onnx):
+def unseen(v5: Onnx):
     x = unseen_marks().astype(np.float32) / 255
-    out = {"n": len(x)}
-    for label, m in (("v5", v5), ("v4", v4)):
-        p, e = m.run(x)
-        other = np.array([m.classes[k] == OTHER for k in p.argmax(1)])
-        out[f"{label}_named_not_an_icon"] = float(other.mean())
-        if label == "v5":
-            near = (e @ m.refs[:len(ICONS)].T).max(1)
-            unk = near < m.cfg["unknown_threshold"]
-            out["v5_flagged_unknown"] = float(unk.mean())
-            out["v5_rejected_either_way"] = float((other | unk).mean())
-    return out
+    p, e = v5.run(x)
+    other = np.array([v5.classes[k] == OTHER for k in p.argmax(1)])
+    unk = (e @ v5.refs[:len(ICONS)].T).max(1) < v5.cfg["unknown_threshold"]
+    return {"n": len(x), "v5_named_not_an_icon": float(other.mean()),
+            "v5_flagged_unknown": float(unk.mean()), "v5_rejected_either_way": float((other | unk).mean())}
 
 
 def roc_plot(curves, title, path):
@@ -277,7 +270,7 @@ def hist_plot(pos, neg, t, path):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    v5, v4 = Onnx(V5_DIR), Onnx(V4_DIR)
+    v5 = Onnx(V5_DIR)
     res = {"model_config": v5.cfg}
     print("synthetic ...", flush=True)
     res["synthetic_test"], syn_curves = synthetic(v5)
@@ -285,19 +278,18 @@ def main():
     res["reference_icons_from_itl"] = len(refs)
     res["reference_work_orders"] = ref_wos
     print("real naming ...", flush=True)
-    nm5, nm4 = naming(v5, sets, "v5"), naming(v4, sets, "v4")
-    emb5, emb4 = nm5.pop("_emb"), nm4.pop("_emb")
-    res["real_naming"] = {"v5": nm5, "v4": nm4}
+    nm5 = naming(v5, sets, "v5")
+    emb5 = nm5.pop("_emb")
+    res["real_naming"] = {"v5": nm5}
     # on the work orders not used for any reference
     held = {k: [it for it in v if it[2] not in ref_wos] for k, v in sets.items()}
     hn = naming(v5, held, "v5"); hn.pop("_emb")
     res["real_naming"]["v5_other_work_orders_only"] = {k: {"n": v["n"], "accuracy": v["accuracy"]} for k, v in hn.items()}
     print("real pairs ...", flush=True)
     rp5, real_curves = real_pairs(v5, emb5, "v5", picture=True)
-    rp4, _ = real_pairs(v4, emb4, "v4", picture=False)
-    res["real_pairs"] = {"v5": rp5, "v4": rp4}
+    res["real_pairs"] = {"v5": rp5}
     print("unseen marks ...", flush=True)
-    res["unseen_marks"] = unseen(v5, v4)
+    res["unseen_marks"] = unseen(v5)
     (OUT / "metrics.json").write_text(json.dumps(r4(res), indent=1))
     roc_plot(syn_curves, "Synthetic test, look-alike pairs (v5)", OUT / "roc_synthetic.png")
     roc_plot(real_curves, "Real ITL pairs, same vs look-alike (v5)", OUT / "roc_real.png")

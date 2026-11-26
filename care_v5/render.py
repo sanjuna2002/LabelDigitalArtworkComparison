@@ -1,4 +1,7 @@
-"""Step C: draw every care icon in the vocabulary, with random style.
+"""The old v4 training renderer: draws every care icon with random style.
+
+Kept only for care_v5/inject.py, which uses it for replacement icons when no
+real crop exists. Not used for v5 training (see synth.py).
 
 draw(name, rng) returns a grey PIL image (white background, black ink) of one
 icon. Every call picks a new style - line weight, tub taper and waves, iron
@@ -415,7 +418,7 @@ def clean(name: str) -> Image.Image:
 if __name__ == "__main__":
     # contact sheet of all icons: one clean + three random styles each
     import sys
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "care_icons/data/sheet_synthetic.png")
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else "care_v5/data/sheet_v4_renderer.png")
     rng = random.Random(1)
     tile = 72
     names = list(NAMES)

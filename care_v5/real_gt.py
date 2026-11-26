@@ -1,9 +1,9 @@
-"""Ground truth for the real icons cut from the samples (step B).
+"""Ground truth for the real ITL icons cut from the sample work orders and artworks.
 
 Work order and care-font icons: the true name follows from the care set code
 (MWC001 / MWC003 / MWC007 / MWW001), the row's symbol system and the
 column - checked by eye on the contact sheets. Drawn label icons are
-labelled in data/real/drawn_labels.csv (see label_drawn.py).
+labelled by hand in care_v5/data/real/drawn_labels.csv.
 """
 import csv
 import re

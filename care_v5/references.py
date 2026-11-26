@@ -8,7 +8,7 @@ The table is printed sideways, so each icon is turned upright. Names follow
 the table position (vocab.GINETEX_ORDER).
 
 ITL: a small selection of the real icons cut from the sample work orders and
-artworks (care_icons/data/real, names from care_icons/real_gt.py: care set
+artworks (care_v5/data/real, names from care_v5/real_gt.py: care set
 code + symbol system + column, drawn icons checked by eye). One reference
 per symbol, symbol system and source (work order picture / care-font
 character), and up to two per symbol for drawn label icons, taken from as
@@ -29,7 +29,7 @@ import cv2
 import numpy as np
 import pymupdf
 
-from care_icons import real_gt
+from care_v5 import real_gt
 from care_v5.vocab import GINETEX_ORDER, ICONS
 
 DATA = Path(__file__).parent / "data"

@@ -1,7 +1,7 @@
 """Care symbol check (engine.care).
 
 Unit tests need nothing; sample tests need the sample folders and the
-trained model file (engine/care/model/care_icons.onnx).
+trained model file (care_v5/model/care_icons.onnx).
 """
 
 import unittest

@@ -1,6 +1,6 @@
 """One icon image -> normalised model input.
 
-Used by both training (care_icons/) and the app, so the model always sees
+Used by both training (care_v5/) and the app, so the model always sees
 icons prepared the same way: grey, ink white on black, contrast-stretched (paper white, ink full), cropped to the ink,
 centred in a square with a small margin, resized to SIZE x SIZE.
 """

@@ -8,8 +8,8 @@ is compared by cosine similarity:
     similarity <  threshold          -> different icon (WRONG)
     |similarity - threshold| < band  -> also "check by eye"
 
-The threshold and band come from engine/care/model/verify.json, written by
-care_icons/train_siamese.py and chosen on synthetic validation pairs only.
+The threshold and band come from care_v5/model/verify.json, written by
+care_v5/train.py and chosen on synthetic validation pairs only.
 Names are not used for the decision.
 """
 
@@ -17,13 +17,10 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 
-from .modelpath import model_dir
-
-MODEL_DIR = model_dir()   # care_v5/model by default; CARE_MODEL=v4 for engine/care/model
+from .classifier import MODEL_DIR
 DEFAULT = {"threshold": 0.8, "band": 0.05}
 
 
