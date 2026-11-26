@@ -10,7 +10,7 @@
 </div>
 
 {% if not ocr_ready and is_admin_role %}
-<div class="notice" style="margin-bottom:16px">{% icon 'alert' %}<div><strong>OCR is not configured.</strong> Artworks with outlined text cannot be read until <code>OCR_SPACE_API_KEY</code> is set in <code>.env</code>. Artworks with a PDF text layer still work.</div></div>
+<div class="notice" style="margin-bottom:16px">{% icon 'alert' %}<div><strong>OCR is not configured.</strong> Label text is read only by OCR, so no artwork can be checked until <code>OCR_SPACE_API_KEY</code> is set in <code>.env</code>.</div></div>
 {% endif %}
 
 <div class="panel">

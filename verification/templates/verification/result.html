@@ -4,6 +4,7 @@
 <div class="page-head">
   <div>
     <h1>Verification results{% if job.wo_number %} · {{ job.wo_number }}{% endif %}</h1>
+    <p class="print-only" data-print-scope></p>
     <p>{{ job.reference }}{% if job.version > 1 %} · version {{ job.version }}{% endif %}
       {% if job.customer %} · {{ job.customer }}{% endif %}{% if job.po_number %} · PO {{ job.po_number }}{% endif %}
       · run by {{ job.created_by }} on {{ job.created_at|date:"d M Y, H:i" }}</p>
@@ -11,7 +12,8 @@
   <div class="page-actions">
     {% if job.status == "COMPLETED" %}
     <a class="btn" href="{% url 'reports:job_export' job.pk %}">{% icon 'download' 16 %}Excel</a>
-    <button class="btn" type="button" onclick="window.print()">{% icon 'print' 16 %}Print</button>
+    <button class="btn" type="button" onclick="window.print()" data-print-btn title="Print the sizes shown">{% icon 'print' 16 %}Print</button>
+    <button class="btn" type="button" popovertarget="files-sheet">{% icon 'file' 16 %}Files &amp; history</button>
     {% endif %}
     {% if is_verifier_role %}
     <form method="post" action="{% url 'verification:rerun' job.pk %}">{% csrf_token %}
@@ -46,6 +48,10 @@
   </div>
   {% if groups|length > 1 %}
   <div class="size-tabs" role="tablist" aria-label="Label sizes">
+    <button class="size-tab" type="button" role="tab" data-size-tab="__all" aria-selected="false">
+      <span class="dot{% if total_issues %} has-issues{% endif %}"></span>All sizes{% if total_issues %} · {{ total_issues }}{% endif %}
+    </button>
+    <span class="size-tabs-sep" aria-hidden="true"></span>
     {% for key, g in groups.items %}
     <button class="size-tab" type="button" role="tab" data-size-tab="{{ key }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
       <span class="dot{% if g.issues %} has-issues{% endif %}"></span>{{ key|size_label }}{% if g.issues %} · {{ g.issues }}{% endif %}
@@ -56,7 +62,8 @@
 </div>
 
 {% for key, g in groups.items %}
-<section data-size-panel="{{ key }}" {% if not forloop.first %}hidden{% endif %} aria-label="{{ key|size_label }}">
+<section class="size-section" data-size-panel="{{ key }}" {% if not forloop.first %}hidden{% endif %} aria-label="{{ key|size_label }}">
+{% if groups|length > 1 %}<h2 class="size-heading"><span class="dot{% if g.issues %} has-issues{% endif %}"></span>{{ key|size_label }}<span class="muted small">{% if g.issues %}{{ g.issues }} issue{{ g.issues|pluralize }}{% else %}No issues{% endif %}</span></h2>{% endif %}
 <div data-view-panel="extracted" hidden>{% include "verification/_extracted.html" %}</div>
 <div class="results-layout" data-view-panel="compliance">
   <div class="panel label-viewer enter">
@@ -125,49 +132,75 @@
 </section>
 {% endfor %}
 
-<div class="grid-2" style="margin-top:16px">
-  <details class="panel section">
-    <summary>Work order {{ work_order.wo_number }} <span class="chev">{% icon 'chevron' 16 %}</span></summary>
-    <div class="panel-body">
-      <dl class="kv">
-        <dt>Brand</dt><dd>{{ work_order.brand|default:"—" }}</dd>
-        <dt>Customer</dt><dd>{{ work_order.customer|default:"—" }}</dd>
-        <dt>PO number</dt><dd>{{ work_order.po_number|default:"—" }}</dd>
-        <dt>Product</dt><dd>{{ work_order.product_code|default:"—" }} {{ work_order.product_description }}</dd>
-        <dt>Season</dt><dd>{{ work_order.season|default:"—" }}</dd>
-        <dt>Care code</dt><dd>{{ work_order.care_code|default:"—" }} <span class="muted small">(symbols not checked)</span></dd>
-        <dt>Sizes</dt><dd>{% for s in work_order.sizes %}{{ s.size }}{% if s.quantity %} ({{ s.quantity }}){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}No size breakdown{% endfor %}</dd>
-      </dl>
-      <h3 style="margin:18px 0 8px">Required text ({{ requirements|length }})</h3>
-      <div class="table-wrap"><table class="data">
-        <thead><tr><th>Field</th><th>Expected on label</th><th>Size</th></tr></thead>
-        <tbody>{% for q in requirements %}<tr><td class="nowrap">{{ q.label }}{% if q.is_allowed_only %} <span class="muted small">(allowed)</span>{% endif %}</td><td class="cell-text">{{ q.expected_value }}{% if q.variants|length > 1 %}<br><span class="muted small">Also accepted: {{ q.variants|slice:"1:"|join:" · " }}</span>{% endif %}</td><td class="small">{{ q.size_key|default:"All" }}</td></tr>{% endfor %}</tbody>
-      </table></div>
-    </div>
-  </details>
+{% include "verification/_care.html" %}
 
-  <details class="panel section">
-    <summary>Files, OCR and history <span class="chev">{% icon 'chevron' 16 %}</span></summary>
-    <div class="panel-body stack">
-      <dl class="kv">
-        <dt>Work order</dt><dd><a href="{% url 'media' job.work_order_doc.file.name %}">{{ job.work_order_doc.original_name }}</a><br><span class="muted small">SHA-256 {{ job.work_order_doc.sha256|truncatechars:20 }}</span></dd>
-        <dt>Artwork</dt><dd><a href="{% url 'media' job.artwork_doc.file.name %}">{{ job.artwork_doc.original_name }}</a><br><span class="muted small">SHA-256 {{ job.artwork_doc.sha256|truncatechars:20 }}</span></dd>
-        <dt>WO on artwork</dt><dd>{{ artwork.wo_number_on_artwork|default:"Not readable" }}</dd>
-        <dt>Label areas</dt><dd>{{ regions|length }}</dd>
-        <dt>OCR calls</dt><dd>{{ ocr_calls|length }}{% for c in ocr_calls %}{% if not c.success %} · <span style="color:var(--bad)">failed: {{ c.error|truncatechars:60 }}</span>{% endif %}{% endfor %}</dd>
-        <dt>Finished</dt><dd>{{ job.completed_at|date:"d M Y, H:i:s" }}</dd>
-      </dl>
-      {% if artwork.preview_path %}<a href="{% url 'media' artwork.preview_path %}" target="_blank" rel="noopener">Open the full artwork page</a>{% endif %}
-      {% if history %}
-      <div>
-        <h3 style="margin-bottom:6px">Other checks of {{ job.wo_number }}</h3>
-        <ul class="activity" style="border:1px solid var(--line);border-radius:var(--radius-sm)">
-          {% for h in history %}<li><a href="{{ h.get_absolute_url }}">{{ h.reference }}</a><span class="muted small">v{{ h.version }} · {{ h.created_at|date:"d M Y H:i" }} · {% if h.score is not None %}{{ h.score|floatformat:"-1" }}%{% else %}{{ h.get_status_display }}{% endif %}</span></li>{% endfor %}
-        </ul>
-      </div>
-      {% endif %}
+{% if rules_used %}
+<div class="panel fields-used">
+  <div class="fields-used-main">
+    <div>
+      <h2>Fields used for comparison</h2>
+      <p class="muted small">Only these work order fields are compared with the label. This is the list that applied when the check ran; run it again to use today’s list.</p>
     </div>
-  </details>
+    <p class="tokens">{% for n in rules_used.checked %}<span class="token">{{ n }}</span>{% empty %}<span class="muted">None</span>{% endfor %}</p>
+    {% if rules_used.allowed %}<p class="tokens"><span class="small muted" style="margin-right:4px">Allowed, not scored:</span>{% for n in rules_used.allowed %}<span class="token token-quiet">{{ n }}</span>{% endfor %}</p>{% endif %}
+  </div>
+  <div class="fields-used-help">
+    {% icon 'info' 18 %}
+    <div>
+      <p><strong>Need another field checked?</strong></p>
+      <p class="small">{% if is_admin_role %}Add it in Label fields, then run this check again.{% else %}Contact your administrator to add it. New fields apply from the next check.{% endif %}</p>
+      {% if is_admin_role %}<a class="btn btn-sm" href="{% url 'workorders:field_list' %}" style="margin-top:10px">{% icon 'fields' 15 %}Label fields</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="sheet" id="files-sheet" popover aria-labelledby="files-sheet-title">
+  <div class="sheet-head">
+    <h2 id="files-sheet-title">Files &amp; history</h2>
+    <button class="btn btn-quiet btn-icon" type="button" popovertarget="files-sheet" popovertargetaction="hide" aria-label="Close">{% icon 'x' 16 %}</button>
+  </div>
+  <div class="sheet-body stack">
+    <dl class="kv">
+      <dt>Work order</dt><dd><a href="{% url 'media' job.work_order_doc.file.name %}">{{ job.work_order_doc.original_name }}</a><br><span class="muted small">SHA-256 {{ job.work_order_doc.sha256|truncatechars:20 }}</span></dd>
+      <dt>Artwork</dt><dd><a href="{% url 'media' job.artwork_doc.file.name %}">{{ job.artwork_doc.original_name }}</a><br><span class="muted small">SHA-256 {{ job.artwork_doc.sha256|truncatechars:20 }}</span></dd>
+      <dt>WO on artwork</dt><dd>{{ artwork.wo_number_on_artwork|default:"Not readable" }}</dd>
+      <dt>Label areas</dt><dd>{{ regions|length }}</dd>
+      <dt>OCR calls</dt><dd>{{ ocr_calls|length }}{% for c in ocr_calls %}{% if not c.success %} · <span style="color:var(--bad)">failed: {{ c.error|truncatechars:60 }}</span>{% endif %}{% endfor %}</dd>
+      <dt>Finished</dt><dd>{{ job.completed_at|date:"d M Y, H:i:s" }}</dd>
+    </dl>
+    {% if artwork.preview_path %}<a href="{% url 'media' artwork.preview_path %}" target="_blank" rel="noopener">Open the full artwork page</a>{% endif %}
+    <div>
+      <h3 style="margin-bottom:6px">Other checks of {{ job.wo_number|default:"this work order" }}</h3>
+      {% if history %}
+      <ul class="activity" style="border:1px solid var(--line);border-radius:var(--radius-sm)">
+        {% for h in history %}<li><a href="{{ h.get_absolute_url }}">{{ h.reference }}</a><span class="muted small">v{{ h.version }} · {{ h.created_at|date:"d M Y H:i" }} · {% if h.score is not None %}{{ h.score|floatformat:"-1" }}%{% else %}{{ h.get_status_display }}{% endif %}</span></li>{% endfor %}
+      </ul>
+      {% else %}<p class="muted small">This is the only check so far.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="scores-sheet" popover aria-labelledby="scores-sheet-title">
+  <div class="sheet-head">
+    <h2 id="scores-sheet-title">How similarity is scored</h2>
+    <button class="btn btn-quiet btn-icon" type="button" popovertarget="scores-sheet" popovertargetaction="hide" aria-label="Close">{% icon 'x' 16 %}</button>
+  </div>
+  <div class="sheet-body stack small">
+    <p><strong>Character similarity</strong> (main score) = 1 − edit distance ÷ length of the longer text, measured
+      character by character. One wrong letter or digit lowers it, and it works the same for Latin, accented and Chinese text.</p>
+    <p><strong>Word overlap</strong> (Jaccard) = shared words ÷ all words. It catches words that are missing or in a different order.</p>
+    <p><strong>CER</strong> (character error rate) = edits needed ÷ length of the work order text. Shown only for text read by OCR;
+      it is the standard OCR accuracy measure.</p>
+    <dl class="bands">
+      <div><dt><span class="band-dot band-exact"></span>100%</dt><dd>Exact</dd></div>
+      <div><dt><span class="band-dot band-close"></span>90–99.9%</dt><dd>Very close: likely OCR or spacing, check visually</dd></div>
+      <div><dt><span class="band-dot band-different"></span>75–89.9%</dt><dd>Different</dd></div>
+      <div><dt><span class="band-dot band-absent"></span>below 75%</dt><dd>Not found</dd></div>
+    </dl>
+    <p class="muted">The decision (Matched / Wrong / Missing) still follows the exact-match rule; these scores only show how far apart the texts are.
+      Meaning-based similarity is not used: “57% cotton” and “75% cotton” mean almost the same to a language model, which is the difference this check must catch.</p>
+  </div>
 </div>
 {% endif %}
 {% endblock %}

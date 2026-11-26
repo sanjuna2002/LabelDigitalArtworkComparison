@@ -18,8 +18,8 @@ env = environ.Env(
     OCR_SPACE_ENDPOINT=(str, "https://api.ocr.space/parse/image"),
     OCR_SPACE_ENGINE=(int, 3),
     OCR_SPACE_TIMEOUT=(int, 60),
-    OCR_SPACE_MIN_INTERVAL=(float, 3.0),
-    RENDER_DPI=(int, 400),
+    OCR_SPACE_MIN_INTERVAL=(float, 1.0),
+    RENDER_DPI=(int, 300),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 

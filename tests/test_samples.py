@@ -1,28 +1,33 @@
 """Run the engine on the real sample PDFs in 'Single Side' and 'Double Side'.
 
-Expected outcomes were checked by hand against the artworks:
-* text-layer artworks verify fully, except SW02184898W whose CA number is
-  printed "CA # 67359" (a format the rules do not accept) on all 6 sizes;
-* artworks with outlined text need OCR; without an OCR.space key they are
-  reported as unread, never as a pass.
+Label text is read only by OCR. Expected outcomes were checked by hand:
+* with an OCR that reads perfectly (tests.samples.perfect_ocr, which returns
+  the PDF text layer as OCR text), text-layer artworks verify fully, except
+  SW02184898W whose CA number is printed "CA # 67359" on all 6 sizes;
+* without an OCR.space key every artwork is reported as unread, never as a pass.
 """
 
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from engine.ocr_client import OcrLine, OcrResult, OcrWord
+from engine.ocr_client import OcrError, OcrLine, OcrResult, OcrWord
 from engine.pdf_text import read_artwork
 from engine.pipeline import OutputDirs, PairMismatchError, run_verification
 from engine.wo_parser import parse_work_order, parse_work_orders
 
-from .samples import available, pair
+from .samples import available, pair, perfect_ocr
 
 
-def run(wo_number, ocr=None, **kw):
+def run(wo_number, ocr=None, perfect=False, **kw):
     wo, art = pair(wo_number)
     tmp = Path(tempfile.mkdtemp())
-    return run_verification(wo, art, OutputDirs(tmp / "p", tmp / "c", tmp / "o"), ocr=ocr, dpi=150, **kw)
+    dirs = OutputDirs(tmp / "p", tmp / "c", tmp / "o")
+    if perfect:
+        with perfect_ocr() as client:
+            return run_verification(wo, art, dirs, ocr=client, dpi=150, **kw)
+    return run_verification(wo, art, dirs, ocr=ocr, dpi=150, **kw)
 
 
 @unittest.skipUnless(available(), "sample folders not present")
@@ -75,9 +80,14 @@ class ArtworkReaderTests(unittest.TestCase):
         names = [p.name for p in art.regions[1].panels]
         self.assertEqual(names, ["Side 4", "Fold", "Fold", "Side 1"])
 
-    def test_care_symbol_font_is_ignored(self):
+    def test_label_text_is_not_taken_from_the_pdf(self):
         art = read_artwork(pair("SW02184704W")[1])
-        text = " ".join(l.text for r in art.regions for p in r.panels for l in p.lines)
+        self.assertTrue(all(not p.lines for r in art.regions for p in r.panels))
+
+    def test_care_symbol_font_is_ignored(self):
+        o = run("SW02184704W", perfect=True)
+        text = " ".join(l.text for r in o.artwork.regions for p in r.panels for l in p.lines)
+        self.assertTrue(text)
         self.assertNotIn("CEIJN", text)
 
     def test_labels_without_outlines_are_found(self):
@@ -89,18 +99,28 @@ class ArtworkReaderTests(unittest.TestCase):
 class PipelineSampleTests(unittest.TestCase):
     FULL_MATCH = ["SW02184704W", "SW02185459W", "SW02186811W", "SW02188294W", "SW02185207W"]
 
-    def test_text_layer_artworks_fully_match(self):
+    def test_perfect_ocr_fully_matches(self):
         for wo in self.FULL_MATCH:
             with self.subTest(wo=wo):
-                o = run(wo)
+                o = run(wo, perfect=True)
+                self.assertTrue(all(r.text_source == "ocr" for r in o.artwork.regions))
+                self.assertTrue(all(r.source == "ocr" for r in o.rows if r.found))
                 self.assertEqual(o.summary["score"], 100.0, [(r.status, r.label, r.found) for r in o.rows if r.status != "MATCHED"])
 
     def test_single_and_double_side_detected(self):
         self.assertEqual(run("SW02184704W").label_type, "DOUBLE")
         self.assertEqual(run("SW02185207W").label_type, "SINGLE")
 
-    def test_ca_number_format_flagged_on_every_size(self):
-        o = run("SW02184898W")
+    def test_ca_spacing_needs_a_visual_check_when_read_by_ocr(self):
+        # OCR cannot measure spaces, so "CA # 67359" (accepted: "CA# 67359") passes with a note
+        o = run("SW02184898W", perfect=True)
+        ca = [r for r in o.rows if r.field == "ca"]
+        self.assertEqual(len(ca), 6)
+        self.assertTrue(all(r.status == "MATCHED" and "spacing" in r.note for r in ca))
+
+    def test_ca_number_format_flagged_on_every_size_with_strict_spacing(self):
+        with mock.patch("engine.rules.OCR_IGNORE_SPACING", False):
+            o = run("SW02184898W", perfect=True)
         wrong = [r for r in o.rows if r.status == "WRONG"]
         self.assertEqual(len(wrong), 6)
         self.assertTrue(all(r.field == "ca" and r.found == "CA # 67359" for r in wrong))
@@ -108,15 +128,20 @@ class PipelineSampleTests(unittest.TestCase):
         self.assertEqual(o.summary["additional"], 0)
 
     def test_every_size_gets_its_own_label(self):
-        o = run("SW02184704W")
+        o = run("SW02184704W", perfect=True)
         self.assertEqual(sorted(i.key for i in o.instances), sorted(s.size for s in o.wo.sizes))
         # the shared back (fibre content) belongs to every size
         self.assertTrue(all(len(i.regions) == 2 for i in o.instances))
 
-    def test_outlined_artwork_without_ocr_is_reported_unread(self):
-        o = run("SW02191273W")
-        self.assertTrue(any("need OCR" in w for w in o.warnings))
-        self.assertTrue(all(r.text_source == "none" for r in o.artwork.regions))
+    def test_without_ocr_every_artwork_is_unread(self):
+        # outlined artwork and an artwork with a PDF text layer alike
+        for wo in ("SW02191273W", "SW02186811W"):
+            with self.subTest(wo=wo):
+                o = run(wo)
+                self.assertTrue(any("need OCR" in w for w in o.warnings))
+                self.assertTrue(all(r.text_source == "none" for r in o.artwork.regions))
+                self.assertTrue(all(not p.lines for r in o.artwork.regions for p in r.panels))
+                self.assertEqual(o.summary["matched"], 0)
 
     def test_pair_mismatch_is_refused(self):
         wo, _ = pair("SW02184704W")
@@ -157,3 +182,21 @@ class OcrPathTests(unittest.TestCase):
         self.assertTrue(size_rows)
         self.assertEqual(size_rows[0].source, "ocr")
         self.assertIn("OCR", size_rows[0].note)
+
+    def test_text_layer_artwork_is_read_by_ocr_only(self):
+        fake = FakeOcr(["NOT ON THE PDF"])
+        o = run("SW02186811W", ocr=fake)
+        self.assertGreaterEqual(fake.calls, len(o.artwork.regions))
+        lines = [l for r in o.artwork.regions for p in r.panels for l in p.lines]
+        self.assertTrue(lines)
+        self.assertTrue(all(l.source == "ocr" and l.text == "NOT ON THE PDF" for l in lines))
+
+    def test_failed_ocr_leaves_label_unread(self):
+        class Refusing:
+            def recognize(self, data, filename="x.png"):
+                raise OcrError("rate limit")
+
+        o = run("SW02186811W", ocr=Refusing())
+        self.assertTrue(o.ocr_calls and not any(c.success for c in o.ocr_calls))
+        self.assertTrue(all(r.text_source == "none" for r in o.artwork.regions))
+        self.assertTrue(any("OCR call(s) failed" in w for w in o.warnings))

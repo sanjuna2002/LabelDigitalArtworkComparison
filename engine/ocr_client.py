@@ -1,6 +1,6 @@
 """OCR.space API client (https://ocr.space/ocrapi).
 
-Only used for label areas that have no PDF text layer (outlined text).
+All label text is read through this client (the PDF text layer is not used for label text).
 Every call returns the raw JSON so the caller can store it for the audit.
 """
 
@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 
 class OcrError(RuntimeError):
     pass
+
+
+OFFLINE_MESSAGE = ("Lost the internet connection while reading labels: OCR.space could not be reached. "
+                   "Re-run the check once the computer is back online.")
 
 
 @dataclass
@@ -60,7 +64,7 @@ class OcrResult:
 class OcrSpaceClient:
     def __init__(self, api_key: str, endpoint: str = "https://api.ocr.space/parse/image",
                  engine: int = 3, language: str = "auto", timeout: int = 60, retries: int = 3,
-                 min_interval: float = 3.0, cache_dir=None):
+                 min_interval: float = 1.0, cache_dir=None):
         if not api_key:
             raise OcrError("OCR.space API key is not configured (OCR_SPACE_API_KEY in .env).")
         self.api_key = api_key
@@ -72,6 +76,7 @@ class OcrSpaceClient:
         self.min_interval = min_interval
         self.cache_dir = Path(cache_dir) if cache_dir else None
         self.rate_limited = False  # set after the service keeps refusing; later calls fail fast
+        self.offline = False  # set after the service could not be reached at all; later calls fail fast
         self._last_call = 0.0
 
     # -- cache: identical crops are never sent twice --------------------
@@ -101,6 +106,8 @@ class OcrSpaceClient:
                 pass
         if self.rate_limited:
             raise OcrError("OCR.space rate limit reached; try again later (the call allowance resets over time).")
+        if self.offline:
+            raise OcrError(OFFLINE_MESSAGE)
 
         last_error: Exception | None = None
         for attempt in range(self.retries + 1):
@@ -146,6 +153,11 @@ class OcrSpaceClient:
         if isinstance(last_error, OcrError) and "429" in str(last_error):
             self.rate_limited = True
             raise OcrError(f"OCR.space refused the request (rate limit). {str(last_error).split(': ', 1)[-1]}")
+        if isinstance(last_error, requests.ConnectionError):
+            # No route to the service (internet lost mid-run). The remaining labels would each wait
+            # through the same retries, so stop calling for this run; cached labels still read.
+            self.offline = True
+            raise OcrError(OFFLINE_MESSAGE)
         raise OcrError(f"OCR.space request failed: {last_error}")
 
     @staticmethod

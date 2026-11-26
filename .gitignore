@@ -16,3 +16,8 @@ Double Side/
 # Local editor / tool settings
 .vscode/
 .claude/
+
+# Care icon training: separate PyTorch environment
+.venv-train/
+# v5: GINETEX booklet, real ITL icon crops (from customer samples) and generated images (not committed)
+care_v5/data/

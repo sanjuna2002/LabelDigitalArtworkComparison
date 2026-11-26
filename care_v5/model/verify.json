@@ -1,0 +1,18 @@
+{
+ "model": "v5: MobileNetV3-Small (ImageNet start), joint triplet + cross-entropy, trained only on synthetic drawings made from GINETEX + ITL reference icons",
+ "method": "cosine similarity of 128-d fingerprints",
+ "threshold": 0.799,
+ "threshold_rule": "accept 99% of same-symbol validation pairs",
+ "band": 0.05,
+ "unknown_threshold": 0.9266,
+ "threshold_far_rule": 0.1887,
+ "target_far_hard": 0.005,
+ "best_epoch": 11,
+ "validation": {
+  "auc_hard": 1.0,
+  "name_acc": 0.9979,
+  "tar_at_threshold": 0.99,
+  "far_hard_at_threshold": 0.0001,
+  "far_easy_at_threshold": 0.0
+ }
+}

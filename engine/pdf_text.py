@@ -1,5 +1,8 @@
-"""Read an artwork PDF: find label regions, split them into sides, and pull
-text from the PDF text layer.
+"""Read an artwork PDF: find label regions and split them into sides.
+
+Label text itself is read only by OCR (engine.pipeline). The PDF text layer
+is used here only for the header (work order number), the "Side N" captions
+and for leaving out proof-sheet annotation boxes.
 
 Region detection, in order of preference:
   1. Vector outlines: stroked rectangles, closed line paths, or filled
@@ -298,9 +301,8 @@ def outlined_rows(drawings, region: BBox, lines: list[TextLine]) -> int:
     """Count text-like rows drawn as vector glyphs (outlined text) in a region.
 
     Glyph art = small filled shapes (dark or coloured ink) lower than 8 mm.
-    Rows already covered by the text layer don't count. A logo is one or two
-    rows, so callers treat >= 3 rows as "this label has outlined text".
-    """
+    Rows already covered by the text layer don't count. Any row means part of
+    the label can only be read by OCR (outlined text, or a brand logo)."""
     covered = [l.bbox for l in lines if _inside(l.bbox, region)]
     rows: list[tuple[float, float]] = []
     for d in drawings:
@@ -324,16 +326,6 @@ def outlined_rows(drawings, region: BBox, lines: list[TextLine]) -> int:
     return len(rows)
 
 
-def _assign_lines(panel_boxes: list[BBox], lines: list[TextLine]) -> list[list[TextLine]]:
-    out = [[] for _ in panel_boxes]
-    for l in lines:
-        for i, b in enumerate(panel_boxes):
-            if _inside(l.bbox, b):
-                out[i].append(l)
-                break
-    return out
-
-
 # --------------------------------------------------------------------------
 # public entry point
 # --------------------------------------------------------------------------
@@ -351,8 +343,9 @@ def read_artwork(path, page_no: int = 0) -> ArtworkData:
         for box in boxes:
             xs, ys = _fold_lines(page, box)
             panel_boxes = _split(box, xs, ys)
-            panel_lines = _assign_lines(panel_boxes, [l for l in lines if not _is_annotation_line(l)])
-            panels = [Panel(name="", number=0, bbox=b, lines=pl) for b, pl in zip(panel_boxes, panel_lines)]
+            # Label text is read only by OCR (engine.pipeline); the text layer
+            # is used here for the header, side captions and finding labels.
+            panels = [Panel(name="", number=0, bbox=b, lines=[], source="ocr") for b in panel_boxes]
             regions.append(LabelRegion(bbox=box, page=page_no, panels=panels,
                                        outlined_rows=outlined_rows(drawings, box, lines)))
         _name_panels(regions, captions)

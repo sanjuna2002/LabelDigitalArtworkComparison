@@ -20,7 +20,7 @@ from verification.models import VerificationJob
 from workorders.models import FieldRule
 from workorders.services import current_config, record_seen
 
-from .samples import available, pair
+from .samples import available, pair, perfect_ocr
 from .test_web import TMP_MEDIA, make_user
 
 
@@ -121,8 +121,9 @@ class PipelineRuleTests(SimpleTestCase):
         out = Path(tempfile.mkdtemp(prefix="lv_rules_"))
         try:
             wo, art = pair("SW02186811W")
-            o = run_verification(wo, art, OutputDirs(out / "p", out / "c", out / "o"), dpi=100,
-                                 config=config_with(factory_code=fieldrules.IGNORED))
+            with perfect_ocr() as ocr:
+                o = run_verification(wo, art, OutputDirs(out / "p", out / "c", out / "o"), ocr=ocr, dpi=100,
+                                     config=config_with(factory_code=fieldrules.IGNORED))
         finally:
             shutil.rmtree(out, ignore_errors=True)
         self.assertFalse([r for r in o.rows if r.field == "factory_code"])
@@ -237,7 +238,7 @@ class FieldRulePageTests(TestCase):
         self.client.force_login(self.admin)
         r = self.client.get(job.get_absolute_url())
         self.assertContains(r, "Decide on the new field")
-        self.assertContains(r, "Fields checked in this run")
+        self.assertContains(r, "Fields used for comparison")
         self.assertContains(r, 'class="nav-count"')
         r = self.client.get(reverse("workorders:field_list"))
         self.assertContains(r, "New fields")

@@ -43,6 +43,9 @@ class VerificationJob(models.Model):
         default=dict, blank=True, help_text="Copy of the label field rules this check ran with (engine.fields.FieldConfig).")
     new_fields = models.JSONField(
         default=list, blank=True, help_text="Work order fields with a value that no admin had classified yet.")
+    care_summary = models.JSONField(
+        default=dict, blank=True,
+        help_text="Care symbol check: counts per status, 'passed', or 'skipped' with the reason (engine.care).")
 
     version = models.PositiveSmallIntegerField(default=1)
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="reruns")
@@ -123,6 +126,71 @@ class MatchResult(models.Model):
     def band(self):
         from engine.similarity import band
         return band(self.char_similarity)
+
+
+class CareIconResult(models.Model):
+    """One care symbol position: work order icon vs label icon (engine.care.compare)."""
+
+    job = models.ForeignKey(VerificationJob, on_delete=models.CASCADE, related_name="care_results")
+    block = models.CharField(max_length=40, help_text="Care block on the label, e.g. 'Block 2'.")
+    size_key = models.CharField(
+        max_length=120, blank=True,
+        help_text="Label (size) the block is printed on; blank = on a side shared by every size, or not placed.")
+    block_bbox = models.JSONField(null=True, blank=True, help_text="[x0, y0, x1, y1] of the care block, PDF points")
+    system = models.CharField(max_length=8, help_text="Symbol system: ASTM, ISO or CHINA.")
+    position = models.PositiveSmallIntegerField()
+    expected = models.CharField(max_length=40, blank=True, help_text="Icon name from the work order.")
+    found = models.CharField(max_length=40, blank=True, help_text="Icon name on the label.")
+    status = models.CharField(max_length=12, choices=MatchResult.Status.choices, db_index=True)
+    confidence = models.FloatField(default=0, help_text="Model confidence for the label icon (1.0 = care font letter).")
+    similarity = models.FloatField(
+        null=True, blank=True,
+        help_text="Icon-to-icon similarity of the work order and artwork icons (cosine of fingerprints); decides MATCHED / WRONG.")
+    pixel_correlation = models.FloatField(
+        null=True, blank=True, help_text="Pixel correlation of the two icon pictures (reference only, not used to decide).")
+    ssim = models.FloatField(
+        null=True, blank=True, help_text="Structural similarity (SSIM) of the two icon pictures (reference only, not used to decide).")
+    how = models.CharField(max_length=8, blank=True, help_text="font: read from the care font letter; model: recognised by the model.")
+    note = models.CharField(max_length=120, blank=True)
+    expected_crop = models.CharField(max_length=255, blank=True)
+    found_crop = models.CharField(max_length=255, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["job", "order"]
+
+    def __str__(self):
+        return f"{self.status} {self.block} {self.system} {self.position}"
+
+    @property
+    def expected_text(self):
+        from engine.care.names import text
+        return text(self.expected) if self.expected else ""
+
+    @property
+    def found_text(self):
+        from engine.care.names import text
+        return text(self.found) if self.found else ""
+
+    @property
+    def expected_short(self):
+        from engine.care.names import short
+        return short(self.expected)
+
+    @property
+    def found_short(self):
+        from engine.care.names import short
+        return short(self.found)
+
+    @property
+    def category(self):
+        """Care category of this position (wash, bleach, ...), from the work order icon, else the label's."""
+        from engine.care.names import category_text
+        return category_text(self.expected or self.found)
+
+    @property
+    def system_text(self):
+        return {"ASTM": "ASTM D5489", "ISO": "ISO 3758", "CHINA": "GB/T 8685"}.get(self.system, self.system)
 
 
 class ReviewAction(models.Model):

@@ -124,10 +124,12 @@ Files under `storage/` are only served to signed-in users.
    the one matching the artwork is used.
 2. **Artwork** (`engine/pdf_text.py`): finds each label from its outline (rectangles, rounded or ring
    outlines) or, if there is none, by clustering ink with OpenCV. Fold lines split a label into sides;
-   "Side N" captions name them. Text comes from the PDF text layer; care-symbol fonts are ignored.
-3. **OCR** (`engine/imaging.py`, `engine/ocr_client.py`): label areas whose text is outlined are cropped at
-   400 dpi, cleaned (guide colours and long rules removed, padded, upscaled, kept under 1 MB) and sent to
-   OCR.space. Without an API key those jobs are marked **Needs OCR** and get no score.
+   "Side N" captions name them. The PDF text layer is used only for the work order number in the header,
+   the side captions and leaving out proof-sheet annotations — **never for label text**.
+3. **OCR** (`engine/imaging.py`, `engine/ocr_client.py`): **all label text is read by OCR.** Every label is
+   cropped at 400 dpi, cleaned (guide colours and long rules removed, padded, upscaled, kept under 1 MB) and
+   sent to OCR.space. Without an API key, or when an OCR call fails, the job is marked **Needs OCR** and gets
+   no score; there is no fallback to the PDF text layer.
 4. **Cleaning** (`engine/cleaning.py`): Unicode NFC, zero-width characters removed, runs of spaces collapsed.
    Nothing is auto-corrected.
 5. **Matching** (`engine/matcher.py`), per size: exact search, where a label **line break** may stand for a
@@ -163,6 +165,9 @@ Other matching rules (OCR spacing, care-symbol fonts, size patterns) still live 
 
 ## Sample results (OCR.space engine 3)
 
+> These results were recorded before label text moved to OCR only (when text-layer artworks used the PDF
+> text). Re-run `python manage.py verify_samples` with an OCR key to refresh them.
+
 | Work order | Score | Findings |
 |---|---|---|
 | SW02184704W, SW02185459W, SW02186811W, SW02188294W, SW02185207W, SW02191004W, SW02191172W, SW02185435W | 100% | none |
@@ -176,7 +181,7 @@ Other matching rules (OCR spacing, care-symbol fonts, size patterns) still live 
 ## Known limits
 
 - **OCR.space limits.** The free plan refuses bursts of calls (HTTP 429). Label Verifier sends one call per
-  label, waits `OCR_SPACE_MIN_INTERVAL` seconds (default 3) between calls, caches every result in
+  label, waits `OCR_SPACE_MIN_INTERVAL` seconds (default 1) between calls, caches every result in
   `storage/ocr_cache/` so a re-run never repeats a call, and stops after a refusal instead of hanging.
   Old 15-character keys run at reduced limits; get a new free key at https://ocr.space/ocrapi/freekey.
 - **OCR and spacing.** OCR cannot measure the narrow spaces in label fonts, so text read by OCR that differs

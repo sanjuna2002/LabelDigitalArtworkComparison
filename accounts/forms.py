@@ -14,6 +14,16 @@ class LoginForm(AuthenticationForm):
         "locked": "This account is locked after too many failed attempts. Try again later.",
     }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Empty fields with hints; ask the browser not to pre-fill a saved account.
+        self.fields["username"].widget.attrs.update(
+            {"placeholder": "Enter your username", "autocomplete": "off", "autofocus": True}
+        )
+        self.fields["password"].widget.attrs.update(
+            {"placeholder": "Enter your password", "autocomplete": "off"}
+        )
+
     def clean(self):
         username = self.cleaned_data.get("username")
         password = self.cleaned_data.get("password")

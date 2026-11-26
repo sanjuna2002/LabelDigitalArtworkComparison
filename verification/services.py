@@ -18,7 +18,7 @@ from engine.pipeline import OutputDirs, PairMismatchError, VerificationOutcome, 
 from workorders.models import Requirement, WorkOrder
 from workorders.services import current_config, record_seen
 
-from .models import MatchResult, VerificationJob
+from .models import CareIconResult, MatchResult, VerificationJob
 
 logger = logging.getLogger(__name__)
 
@@ -147,6 +147,24 @@ def _fail(job, message, action):
     return job
 
 
+def _place_care_blocks(blocks, regions) -> dict:
+    """{block label: (size_key, bbox)}: the label a care block sits on is the
+    label area that holds the centre of the block. A block on an area with no
+    size (a side shared by every size), or outside every area, gets ""."""
+    out = {}
+    for b in blocks:
+        x0, y0, x1, y1 = b.bbox
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        size = ""
+        for reg in regions:
+            rx0, ry0, rx1, ry1 = reg.bbox
+            if rx0 <= cx <= rx1 and ry0 <= cy <= ry1:
+                size = reg.size_key or ""
+                break
+        out[b.label] = (size, [round(float(v), 2) for v in b.bbox])
+    return out
+
+
 def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
     wo = o.wo
     work_order = WorkOrder.objects.create(
@@ -214,6 +232,23 @@ def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
         for r in o.rows
     ])
 
+    if o.care is not None:
+        placed = _place_care_blocks(o.care.label_blocks, art.regions)
+        CareIconResult.objects.bulk_create([
+            CareIconResult(job=job, block=r.block, size_key=placed.get(r.block, ("", None))[0],
+                           block_bbox=placed.get(r.block, ("", None))[1],
+                           system=r.system, position=r.position, expected=r.expected,
+                           found=r.found, status=r.status, confidence=r.confidence, similarity=r.similarity,
+                           pixel_correlation=r.pixel_correlation, ssim=r.ssim,
+                           how=getattr(r.found_icon, "how", "") if r.found_icon else "", note=r.note,
+                           expected_crop=media_rel(r.expected_crop) if r.expected_crop else "",
+                           found_crop=media_rel(r.found_crop) if r.found_crop else "", order=i)
+            for i, r in enumerate(o.care.rows)
+        ])
+        job.care_summary = o.care.summary()
+    else:
+        job.care_summary = {"skipped": o.care_skipped}
+
     s = o.summary
     job.wo_number = wo.wo_number
     job.customer = wo.customer
@@ -226,7 +261,7 @@ def _persist(job: VerificationJob, o: VerificationOutcome, config=None):
     job.missing_count, job.additional_count, job.total_count = s["missing"], s["additional"], s["total"]
     job.used_ocr = bool(o.ocr_calls)
     # Unread label text must not look like a 0% artwork: no score until OCR can run.
-    job.ocr_pending = any(r.text_source in ("none", "partial") for r in art.regions) or any(not c.success for c in o.ocr_calls)
+    job.ocr_pending = any(r.text_source == "none" for r in art.regions) or any(not c.success for c in o.ocr_calls)
     if job.ocr_pending:
         job.score = None
     job.warnings = o.warnings

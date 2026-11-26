@@ -1,0 +1,4853 @@
+{
+ "summary": {
+  "mutations": 88,
+  "catch_rate": 0.9431818181818182,
+  "missed": 5,
+  "located_rate": 0.9431818181818182,
+  "clean_blocks": 28,
+  "clean_icon_positions": 410,
+  "check_visually_rate": 0.0,
+  "false_alarm_rate": 0.0,
+  "precision": 1.0,
+  "by_kind": {
+   "swap": {
+    "n": 30,
+    "caught": 0.8333333333333334,
+    "located": 0.8333333333333334
+   },
+   "delete": {
+    "n": 28,
+    "caught": 1.0,
+    "located": 1.0
+   },
+   "extra": {
+    "n": 8,
+    "caught": 1.0,
+    "located": 1.0
+   },
+   "reorder": {
+    "n": 22,
+    "caught": 1.0,
+    "located": 1.0
+   }
+  },
+  "f1": 0.9707602339181286
+ },
+ "log": [
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 2,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "new": "ironing_plate_200",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02182859W",
+   "block": "Block 4",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "ironing_plate_200",
+     0.88
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 0,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02182859W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 0,
+   "position": 2,
+   "label_name": "professional_dry_not",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02182859W",
+   "block": "Block 7",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "drying_tumble_lower_60",
+     0.97
+    ],
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "bleaching_onlySome",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 1,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "new": "ironing_plate_150",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02182859W",
+   "block": "Block 6",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "ironing_plate_150",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 1,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02182859W",
+   "block": "Block 4",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "washing_normal_30",
+     0.95
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "extra",
+   "system": "UNK",
+   "row": 2,
+   "position": 6,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "new": "drying_flat",
+   "src": "drawn",
+   "expect": "ADDITIONAL",
+   "wo": "SW02182859W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     6,
+     "ADDITIONAL",
+     "",
+     "drying_flat",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 1,
+   "position": 3,
+   "label_name": "professional_dry_not",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02182859W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "ironing_plate_110",
+     0.96
+    ],
+    [
+     "ISO",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "drying_tumble_lower_60",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "new": "bleaching_any",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02182859W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_any",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ASTM",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "new": "bleaching_any",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02184898W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_any",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "CHINA",
+   "row": 2,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02184898W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "ISO",
+   "row": 1,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02184898W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "drying_tumble_lower_60",
+     0.95
+    ],
+    [
+     "ISO",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "bleaching_onlySome",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ASTM",
+   "row": 0,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "new": "drying_tumble_not",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02184898W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "drying_tumble_not",
+     0.92
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "ASTM",
+   "row": 0,
+   "position": 1,
+   "label_name": "washing_normal_30C_1dot",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02184898W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "CHINA",
+   "row": 2,
+   "position": 3,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02184898W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "ironing_plate_110",
+     0.95
+    ],
+    [
+     "CHINA",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "drying_tumble_lower_60",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ASTM",
+   "row": 0,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": true,
+   "new": "ironing_plate_150",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02184898W",
+   "block": "Block 1",
+   "caught": false,
+   "located": false,
+   "flags": []
+  },
+  {
+   "kind": "delete",
+   "system": "CHINA",
+   "row": 2,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02184898W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ASTM",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02185459W",
+   "block": "Block 4",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_not",
+     0.55
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "ISO",
+   "row": 1,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02185459W",
+   "block": "Block 2",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "extra",
+   "system": "ISO",
+   "row": 1,
+   "position": 6,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "ADDITIONAL",
+   "wo": "SW02185459W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     6,
+     "ADDITIONAL",
+     "",
+     "bleaching_not",
+     0.53
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "CHINA",
+   "row": 2,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02185459W",
+   "block": "Block 6",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "ironing_plate_110",
+     0.94
+    ],
+    [
+     "CHINA",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "drying_tumble_lower_60",
+     0.93
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "CHINA",
+   "row": 2,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": true,
+   "new": "professional_dry_normal_P",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02185459W",
+   "block": "Block 3",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "professional_dry_normal_P",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "CHINA",
+   "row": 2,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02185459W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "extra",
+   "system": "CHINA",
+   "row": 2,
+   "position": 6,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "new": "ironing_not",
+   "src": "drawn",
+   "expect": "ADDITIONAL",
+   "wo": "SW02185459W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     6,
+     "ADDITIONAL",
+     "",
+     "ironing_not",
+     0.67
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "ISO",
+   "row": 1,
+   "position": 1,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02185459W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "WRONG",
+     "washing_normal_30",
+     "bleaching_onlySome",
+     0.95
+    ],
+    [
+     "ISO",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "washing_normal_30",
+     0.63
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "CHINA",
+   "row": 2,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": true,
+   "new": "washing_normal_40",
+   "src": "real",
+   "expect": "WRONG",
+   "wo": "SW02186811W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     1,
+     "WRONG",
+     "washing_normal_30",
+     "washing_normal_40",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "ISO",
+   "row": 1,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02186811W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "ASTM",
+   "row": 0,
+   "position": 3,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02186811W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "ironing_plate_110",
+     0.95
+    ],
+    [
+     "ASTM",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "drying_tumble_lower_60",
+     0.86
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ISO",
+   "row": 1,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "new": "bleaching_any",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02186811W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_any",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "CHINA",
+   "row": 2,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02186811W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "CHINA",
+   "row": 2,
+   "position": 1,
+   "label_name": "professional_dry_not",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02186811W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     1,
+     "WRONG",
+     "washing_normal_30",
+     "bleaching_onlySome",
+     0.96
+    ],
+    [
+     "CHINA",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "washing_normal_30",
+     0.57
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ASTM",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02186811W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_not",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "CHINA",
+   "row": 2,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02186811W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 2,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "new": "ironing_plate_150",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02187580W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "ironing_plate_150",
+     0.35
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02187580W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "washing_normal_30",
+     0.95
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 2,
+   "position": 3,
+   "label_name": "washing_normal_30",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02187580W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "ironing_plate_110",
+     0.96
+    ],
+    [
+     "CHINA",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "drying_tumble_lower_60",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 0,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "new": "ironing_plate_200",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02187580W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "ironing_plate_200",
+     0.9
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 2,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02187580W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 0,
+   "position": 4,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02187580W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "professional_dry_not",
+     0.95
+    ],
+    [
+     "ASTM",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "ironing_plate_110",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 1,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": false,
+   "new": "professional_dry_normal_F",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02187580W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "professional_dry_normal_F",
+     0.92
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02187580W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "washing_normal_30",
+     0.95
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ISO",
+   "row": 0,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "new": "drying_tumble_any",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02188265W",
+   "block": "Block 1",
+   "caught": false,
+   "located": false,
+   "flags": []
+  },
+  {
+   "kind": "delete",
+   "system": "ISO",
+   "row": 0,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02188265W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "extra",
+   "system": "ISO",
+   "row": 0,
+   "position": 6,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "new": "ironing_not",
+   "src": "drawn",
+   "expect": "ADDITIONAL",
+   "wo": "SW02188265W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     6,
+     "ADDITIONAL",
+     "",
+     "ironing_not",
+     0.39
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "ISO",
+   "row": 0,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02188265W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "professional_dry_not",
+     0.95
+    ],
+    [
+     "ISO",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "ironing_plate_110",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ISO",
+   "row": 0,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": true,
+   "new": "professional_dry_normal_F",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02188265W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "professional_dry_normal_F",
+     0.94
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "ISO",
+   "row": 0,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02188265W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "extra",
+   "system": "ISO",
+   "row": 0,
+   "position": 6,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "ADDITIONAL",
+   "wo": "SW02188265W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     6,
+     "ADDITIONAL",
+     "",
+     "bleaching_not",
+     0.64
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "ISO",
+   "row": 0,
+   "position": 3,
+   "label_name": "professional_dry_not",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02188265W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "ironing_plate_110",
+     0.96
+    ],
+    [
+     "ISO",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "drying_tumble_lower_60",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ISO",
+   "row": 1,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "new": "drying_tumble_any",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02188294W",
+   "block": "Block 1",
+   "caught": false,
+   "located": false,
+   "flags": []
+  },
+  {
+   "kind": "delete",
+   "system": "ISO",
+   "row": 1,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02188294W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "ISO",
+   "row": 1,
+   "position": 1,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02188294W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "WRONG",
+     "washing_normal_30",
+     "bleaching_onlySome",
+     0.96
+    ],
+    [
+     "ISO",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "washing_normal_30",
+     0.82
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ISO",
+   "row": 1,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": true,
+   "new": "professional_dry_normal_P",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02188294W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "professional_dry_normal_P",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "ISO",
+   "row": 1,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02188294W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "CHINA",
+   "row": 2,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "expect": "WRONG",
+   "wo": "SW02188294W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "ironing_plate_110",
+     0.95
+    ],
+    [
+     "CHINA",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "drying_tumble_lower_60",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "ASTM",
+   "row": 0,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": true,
+   "new": "drying_tumble_any",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02188294W",
+   "block": "Block 1",
+   "caught": false,
+   "located": false,
+   "flags": []
+  },
+  {
+   "kind": "delete",
+   "system": "CHINA",
+   "row": 2,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": true,
+   "expect": "MISSING",
+   "wo": "SW02188294W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 1,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": false,
+   "new": "professional_dry_normal_P",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02191004W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "professional_dry_normal_P",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02191004W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "washing_normal_30",
+     0.95
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 2,
+   "position": 4,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02191004W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "professional_dry_not",
+     0.94
+    ],
+    [
+     "CHINA",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "ironing_plate_110",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 1,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "new": "ironing_plate_200",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02191004W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "ironing_plate_200",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 0,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02191004W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 0,
+   "position": 3,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02191004W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "ironing_plate_110",
+     0.96
+    ],
+    [
+     "ASTM",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "drying_tumble_lower_60",
+     0.97
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 1,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02191004W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_not",
+     0.62
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 1,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02191004W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "washing_normal_30",
+     0.95
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02191172W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_not",
+     0.56
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 2,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02191172W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 0,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02191172W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "drying_line_US",
+     0.97
+    ],
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_line_US",
+     "bleaching_onlySome",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 0,
+   "position": 3,
+   "label_name": "drying_line_US",
+   "font_row": false,
+   "new": "drying_drip_US",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02191172W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_line_US",
+     "drying_line_drip",
+     0.84
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 1,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02191172W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_line_US",
+     "drying_line",
+     0.95
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "washing_normal_30",
+     0.95
+    ],
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_line_US",
+     "drying_line",
+     0.95
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 0,
+   "position": 1,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02191172W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "bleaching_onlySome",
+     0.95
+    ],
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "washing_normal_30C_1dot",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 2,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "new": "ironing_not",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02191172W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "ironing_not",
+     0.94
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 1,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02191172W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_30C_1dot",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_line_US",
+     "drying_line",
+     0.95
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "washing_normal_30",
+     0.95
+    ],
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_line_US",
+     "drying_line",
+     0.95
+    ],
+    [
+     "ISO",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_30",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_line",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 1,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": false,
+   "new": "drying_tumble_any",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02132230W",
+   "block": "Block 3",
+   "caught": false,
+   "located": false,
+   "flags": []
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 2,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02132230W",
+   "block": "Block 2",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_40",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "extra",
+   "system": "UNK",
+   "row": 2,
+   "position": 6,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "new": "ironing_not",
+   "src": "drawn",
+   "expect": "ADDITIONAL",
+   "wo": "SW02132230W",
+   "block": "Block 2",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     6,
+     "ADDITIONAL",
+     "",
+     "ironing_not",
+     0.97
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 0,
+   "position": 2,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02132230W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "drying_tumble_lower_60",
+     0.96
+    ],
+    [
+     "ASTM",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "bleaching_onlySome",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 2,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02132230W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_not",
+     0.69
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 0,
+   "position": 1,
+   "label_name": "washing_normal_40C_2dot",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02132230W",
+   "block": "Block 5",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     1,
+     "MISSING",
+     "washing_normal_40C_2dot",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "extra",
+   "system": "UNK",
+   "row": 1,
+   "position": 6,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": false,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "ADDITIONAL",
+   "wo": "SW02132230W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "ADDITIONAL",
+     "",
+     "washing_normal_40",
+     0.96
+    ],
+    [
+     "ISO",
+     2,
+     "ADDITIONAL",
+     "",
+     "bleaching_onlySome",
+     0.96
+    ],
+    [
+     "ISO",
+     3,
+     "ADDITIONAL",
+     "",
+     "drying_tumble_lower_60",
+     0.96
+    ],
+    [
+     "ISO",
+     4,
+     "ADDITIONAL",
+     "",
+     "ironing_plate_110",
+     0.97
+    ],
+    [
+     "ISO",
+     5,
+     "ADDITIONAL",
+     "",
+     "professional_dry_not",
+     0.95
+    ],
+    [
+     "ISO",
+     6,
+     "ADDITIONAL",
+     "",
+     "bleaching_not",
+     0.63
+    ],
+    [
+     "CHINA",
+     1,
+     "MISSING",
+     "washing_normal_40",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     2,
+     "MISSING",
+     "bleaching_onlySome",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     3,
+     "MISSING",
+     "drying_tumble_lower_60",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "CHINA",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 2,
+   "position": 1,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02132230W",
+   "block": "Block 2",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     1,
+     "WRONG",
+     "washing_normal_40",
+     "bleaching_onlySome",
+     0.96
+    ],
+    [
+     "CHINA",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "washing_normal_40",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 2,
+   "position": 2,
+   "label_name": "bleaching_onlySome",
+   "font_row": false,
+   "new": "bleaching_any",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02185435W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "bleaching_any",
+     0.94
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 1,
+   "position": 5,
+   "label_name": "professional_dry_not",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02185435W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 0,
+   "position": 4,
+   "label_name": "professional_dry_not",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02185435W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     4,
+     "WRONG",
+     "ironing_plate_110",
+     "professional_dry_not",
+     0.96
+    ],
+    [
+     "ASTM",
+     5,
+     "WRONG",
+     "professional_dry_not",
+     "ironing_plate_110",
+     0.96
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 1,
+   "position": 1,
+   "label_name": "washing_normal_30",
+   "font_row": false,
+   "new": "washing_normal_60",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02185435W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ISO",
+     1,
+     "WRONG",
+     "washing_normal_30",
+     "washing_normal_60",
+     0.93
+    ]
+   ]
+  },
+  {
+   "kind": "delete",
+   "system": "UNK",
+   "row": 0,
+   "position": 4,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "expect": "MISSING",
+   "wo": "SW02185435W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     4,
+     "MISSING",
+     "ironing_plate_110",
+     "",
+     0.0
+    ],
+    [
+     "ASTM",
+     5,
+     "MISSING",
+     "professional_dry_not",
+     "",
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "extra",
+   "system": "UNK",
+   "row": 2,
+   "position": 6,
+   "label_name": "ironing_plate_110",
+   "font_row": false,
+   "new": "bleaching_not",
+   "src": "drawn",
+   "expect": "ADDITIONAL",
+   "wo": "SW02185435W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     6,
+     "ADDITIONAL",
+     "",
+     "bleaching_not",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "reorder",
+   "system": "UNK",
+   "row": 0,
+   "position": 1,
+   "label_name": "washing_normal_30C_1dot",
+   "font_row": false,
+   "expect": "WRONG",
+   "wo": "SW02185435W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "ASTM",
+     1,
+     "WRONG",
+     "washing_normal_30C_1dot",
+     "bleaching_onlySome",
+     0.96
+    ],
+    [
+     "ASTM",
+     2,
+     "WRONG",
+     "bleaching_onlySome",
+     "washing_normal_30C_1dot",
+     0.95
+    ]
+   ]
+  },
+  {
+   "kind": "swap",
+   "system": "UNK",
+   "row": 2,
+   "position": 3,
+   "label_name": "drying_tumble_lower_60",
+   "font_row": false,
+   "new": "drying_tumble_not",
+   "src": "drawn",
+   "expect": "WRONG",
+   "wo": "SW02185435W",
+   "block": "Block 1",
+   "caught": true,
+   "located": true,
+   "flags": [
+    [
+     "CHINA",
+     3,
+     "WRONG",
+     "drying_tumble_lower_60",
+     "drying_tumble_not",
+     0.95
+    ]
+   ]
+  }
+ ]
+}
